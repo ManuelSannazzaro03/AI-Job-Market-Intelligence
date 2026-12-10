@@ -1,0 +1,570 @@
+table _Measures
+	lineageTag: 55ed57fc-6bf4-45d5-bd85-07fbdec6f152
+
+	/// Number of job postings in the current filter context (after dedup).
+	measure 'Total Job Postings' = COUNTROWS ( FactJobPosting )
+		formatString: #,0
+		displayFolder: 01 Core
+		lineageTag: 123609b6-a3c5-4fa0-abc3-f53413db9a6b
+
+	measure 'AI Job Postings' = CALCULATE ( [Total Job Postings], FactJobPosting[ai_group] = "AI-related" )
+		formatString: #,0
+		displayFolder: 01 Core
+		lineageTag: 253c2aa2-c3c6-4823-8ad8-be5e3b92b80f
+
+	measure 'Traditional Job Postings' = CALCULATE ( [Total Job Postings], FactJobPosting[ai_group] = "Traditional" )
+		formatString: #,0
+		displayFolder: 01 Core
+		lineageTag: e91fb331-1ce1-41b5-8f01-cc7e0891f674
+
+	/// Share of postings labelled AI-related. NOTE: driven by the 5 search keywords used to build the sample.
+	measure 'AI Job Share %' = DIVIDE ( [AI Job Postings], [Total Job Postings] )
+		formatString: 0.0%
+		displayFolder: 01 Core
+		lineageTag: df82df5c-468c-4e85-a277-f5679c7c11a2
+
+	measure 'Distinct Hiring Companies' = DISTINCTCOUNT ( FactJobPosting[company_key] )
+		formatString: #,0
+		displayFolder: 01 Core
+		lineageTag: 2fcdd38c-8d03-469b-9a6e-b401a49d91cf
+
+	measure 'Distinct Job Titles' = DISTINCTCOUNT ( FactJobPosting[job_title] )
+		formatString: #,0
+		displayFolder: 01 Core
+		lineageTag: 33734a5f-9cbf-4736-b03c-4e6b3820efa2
+
+	measure 'Postings per Company' = DIVIDE ( [Total Job Postings], [Distinct Hiring Companies] )
+		formatString: 0.0
+		displayFolder: 01 Core
+		lineageTag: 6f364c35-ff2b-4cf5-8bf9-5be3ddd23765
+
+	/// Share of the current row vs everything currently selected (safe with multiple slicers).
+	measure 'Postings Share of Selected %' = DIVIDE ( [Total Job Postings], CALCULATE ( [Total Job Postings], ALLSELECTED ( FactJobPosting ) ) )
+		formatString: 0.0%
+		displayFolder: 01 Core
+		lineageTag: ae0fe17d-2fb8-4587-856a-e82beee0b92c
+
+	/// Share of postings published by the 5 most active companies (demand concentration).
+	measure 'Top-5 Company Concentration %' =
+			VAR T = TOPN ( 5, VALUES ( DimCompany[company_key] ), [Total Job Postings], DESC )
+			RETURN DIVIDE ( SUMX ( T, [Total Job Postings] ), [Total Job Postings] )
+		formatString: 0.0%
+		displayFolder: 01 Core
+		lineageTag: 0728b569-f486-41d2-aeb5-e7975d0c1b45
+
+	measure 'Postings with Salary' = CALCULATE ( [Total Job Postings], FactJobPosting[has_salary] = TRUE () )
+		formatString: #,0
+		displayFolder: 02 Salary Quality
+		lineageTag: 9144d1ff-fbd0-413c-a440-648dbec10f49
+
+	/// Salary present, not an outlier (3xIQR by country) and plausible.
+	measure 'Postings with Valid Salary' = CALCULATE ( [Total Job Postings], FactJobPosting[salary_valid] = TRUE () )
+		formatString: #,0
+		displayFolder: 02 Salary Quality
+		lineageTag: a8104153-bdae-47ae-8a09-c5da69d3d43c
+
+	measure 'Salary Data Coverage %' = DIVIDE ( [Postings with Salary], [Total Job Postings] )
+		formatString: 0.0%
+		displayFolder: 02 Salary Quality
+		lineageTag: 1cdc63e6-9726-4b7c-9b78-4f7dead73854
+
+	measure 'Salary Valid Coverage %' = DIVIDE ( [Postings with Valid Salary], [Total Job Postings] )
+		formatString: 0.0%
+		displayFolder: 02 Salary Quality
+		lineageTag: dee9a68e-fe6a-4ea8-b7ee-fd367b8fa9b8
+
+	/// Share of salaries declared by the employer vs predicted by Adzuna.
+	measure 'Employer-Stated Salary %' = DIVIDE ( CALCULATE ( [Total Job Postings], FactJobPosting[salary_source] = "Employer stated" ), [Postings with Salary] )
+		formatString: 0.0%
+		displayFolder: 02 Salary Quality
+		lineageTag: c043a177-6725-4048-8c47-351ed3eb374b
+
+	measure 'Salary Range Postings %' = DIVIDE ( CALCULATE ( [Total Job Postings], FactJobPosting[salary_is_range] = TRUE () ), [Postings with Salary] )
+		formatString: 0.0%
+		displayFolder: 02 Salary Quality
+		lineageTag: b6c5ef54-d3ea-4ed2-b63c-fe0a2d44e597
+
+	measure 'Salary Outliers Flagged' = CALCULATE ( [Total Job Postings], FactJobPosting[salary_outlier_flag] = TRUE () )
+		formatString: #,0
+		displayFolder: 02 Salary Quality
+		lineageTag: 397c988e-cae0-46bc-ab63-105be67136f2
+
+	/// Returns the currency when exactly one country is selected, otherwise 'Mixed'.
+	measure 'Selected Currency' = IF ( HASONEVALUE ( DimCountry[currency] ), VALUES ( DimCountry[currency] ), "Mixed" )
+		displayFolder: 03 Salary Local
+		lineageTag: 48174d12-d690-42d2-97b4-d06a77883bba
+
+	/// Helper used to blank out local-currency measures when several currencies are mixed.
+	measure 'Is Single Currency' = IF ( HASONEVALUE ( DimCountry[currency] ), 1, 0 )
+		formatString: 0
+		displayFolder: 03 Salary Local
+		lineageTag: 3a6e3f2a-5fc8-40e7-b09a-c7f6e85d653e
+
+	/// Median of salary_avg in LOCAL currency. BLANK when currencies are mixed (never compare GBP/USD/INR directly).
+	measure 'Salary Median (local)' =
+			IF ( [Is Single Currency] = 1,
+			     CALCULATE ( MEDIAN ( FactJobPosting[salary_avg] ), FactJobPosting[salary_valid] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 03 Salary Local
+		lineageTag: ec99a64d-5b83-4edf-a9bf-9be6afe76ada
+
+	measure 'Salary Average (local)' =
+			IF ( [Is Single Currency] = 1,
+			     CALCULATE ( AVERAGE ( FactJobPosting[salary_avg] ), FactJobPosting[salary_valid] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 03 Salary Local
+		lineageTag: ca0e7001-1b3c-4662-8df6-bbeda9f9fff0
+
+	measure 'Salary P10 (local)' = IF ( [Is Single Currency] = 1, CALCULATE ( PERCENTILE.INC ( FactJobPosting[salary_avg], 0.10 ), FactJobPosting[salary_valid] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 03 Salary Local
+		lineageTag: b994b12e-65df-4536-aa8b-3eec600c8315
+
+	measure 'Salary P25 (local)' = IF ( [Is Single Currency] = 1, CALCULATE ( PERCENTILE.INC ( FactJobPosting[salary_avg], 0.25 ), FactJobPosting[salary_valid] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 03 Salary Local
+		lineageTag: 0495e95d-c9ff-4f87-8b7c-4bcd6207cba3
+
+	measure 'Salary P75 (local)' = IF ( [Is Single Currency] = 1, CALCULATE ( PERCENTILE.INC ( FactJobPosting[salary_avg], 0.75 ), FactJobPosting[salary_valid] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 03 Salary Local
+		lineageTag: 0ea43a96-57b2-4a02-a68d-6754429b3b02
+
+	measure 'Salary P90 (local)' = IF ( [Is Single Currency] = 1, CALCULATE ( PERCENTILE.INC ( FactJobPosting[salary_avg], 0.90 ), FactJobPosting[salary_valid] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 03 Salary Local
+		lineageTag: bd959216-e90b-4751-b91f-b0a5e86225f7
+
+	measure 'Salary IQR (local)' = [Salary P75 (local)] - [Salary P25 (local)]
+		formatString: #,0
+		displayFolder: 03 Salary Local
+		lineageTag: 244374b7-21b8-4db4-af48-510ea7f71bae
+
+	/// Variability measure comparable across groups (dimensionless).
+	measure 'Salary Coefficient of Variation' =
+			VAR sd = CALCULATE ( STDEV.P ( FactJobPosting[salary_avg] ), FactJobPosting[salary_valid] = TRUE () )
+			RETURN IF ( [Is Single Currency] = 1, DIVIDE ( sd, [Salary Average (local)] ) )
+		formatString: 0.00
+		displayFolder: 03 Salary Local
+		lineageTag: e4fab9bd-aca5-4a1a-a59d-7ea7ca1781b7
+
+	/// Text for KPI cards.
+	measure 'Salary Median Label' =
+			VAR cur = [Selected Currency]
+			VAR sym = IF ( HASONEVALUE ( DimCountry[currency_symbol] ), VALUES ( DimCountry[currency_symbol] ), "" )
+			RETURN IF ( cur = "Mixed", "Select one country to see local salaries", sym & FORMAT ( [Salary Median (local)], "#,0" ) & " " & cur )
+		displayFolder: 03 Salary Local
+		lineageTag: 299d6f90-bee8-43f3-8673-c726f295f08e
+
+	measure 'Salary Median AI (local)' = CALCULATE ( [Salary Median (local)], FactJobPosting[ai_group] = "AI-related" )
+		formatString: #,0
+		displayFolder: 03 Salary Local
+		lineageTag: a73a381e-dc24-4d8e-aa01-c6d8f9729fa4
+
+	measure 'Salary Median Traditional (local)' = CALCULATE ( [Salary Median (local)], FactJobPosting[ai_group] = "Traditional" )
+		formatString: #,0
+		displayFolder: 03 Salary Local
+		lineageTag: 55b931a9-1c8a-467f-a9f1-f5a9370b8b17
+
+	/// Median of salary / country median. 1.00 = the country's typical salary. Comparable across countries without FX conversion.
+	measure 'Salary Index Median' = CALCULATE ( MEDIAN ( FactJobPosting[salary_index] ), FactJobPosting[salary_valid] = TRUE () )
+		formatString: 0.00
+		displayFolder: 04 Salary Index
+		lineageTag: 28b4b3a7-ef8f-4752-b938-679f892fb60a
+
+	measure 'Salary Index Average' = CALCULATE ( AVERAGE ( FactJobPosting[salary_index] ), FactJobPosting[salary_valid] = TRUE () )
+		formatString: 0.00
+		displayFolder: 04 Salary Index
+		lineageTag: c4a8205b-85e9-40a4-b80d-9a5c0b4c15ea
+
+	measure 'Salary Index P25' = CALCULATE ( PERCENTILE.INC ( FactJobPosting[salary_index], 0.25 ), FactJobPosting[salary_valid] = TRUE () )
+		formatString: 0.00
+		displayFolder: 04 Salary Index
+		lineageTag: 310e8ec7-93db-418d-bf37-3786dc3132a6
+
+	measure 'Salary Index P75' = CALCULATE ( PERCENTILE.INC ( FactJobPosting[salary_index], 0.75 ), FactJobPosting[salary_valid] = TRUE () )
+		formatString: 0.00
+		displayFolder: 04 Salary Index
+		lineageTag: 88277c52-272c-4790-be0f-2c36c50601fc
+
+	measure 'Salary Index AI' = CALCULATE ( [Salary Index Median], FactJobPosting[ai_group] = "AI-related" )
+		formatString: 0.00
+		displayFolder: 04 Salary Index
+		lineageTag: 620d3b01-3357-49b5-bde7-a029c98e9b55
+
+	measure 'Salary Index Traditional' = CALCULATE ( [Salary Index Median], FactJobPosting[ai_group] = "Traditional" )
+		formatString: 0.00
+		displayFolder: 04 Salary Index
+		lineageTag: 27742c84-6f5d-4ee2-bcbc-9f825d40d2c6
+
+	/// Secondary view using the editable FX assumptions in DimCountry. Flagged as an assumption in the UI.
+	measure 'Salary USD Ref Median' = CALCULATE ( MEDIAN ( FactJobPosting[salary_usd_ref] ), FactJobPosting[salary_valid] = TRUE () )
+		formatString: $#,0
+		displayFolder: 04 Salary Index
+		lineageTag: 3b11d5c9-b111-41ac-a2d6-eb9009264fcb
+
+	/// Median salary of AI postings vs Traditional postings, same filter context, currency-free. Includes composition effects (job mix).
+	measure 'Raw AI Salary Premium %' =
+			VAR a = [Salary Index AI]
+			VAR t = [Salary Index Traditional]
+			RETURN IF ( NOT ISBLANK ( a ) && NOT ISBLANK ( t ), DIVIDE ( a, t ) - 1 )
+		formatString: +0.0%;-0.0%
+		displayFolder: 05 AI Premium
+		lineageTag: 6a8c889a-743b-45e4-a268-5480c3743d9a
+
+	/// What-If: minimum valid salaries per side (AI and Traditional) for a country x category group to be 'comparable'.
+	measure 'Min Group Size Value' = SELECTEDVALUE ( 'WhatIf Min Group Size'[Min Group Size], 10 )
+		formatString: 0
+		displayFolder: 05 AI Premium
+		lineageTag: 38ded3b6-343f-4d0f-b60a-20224dd79b1a
+
+	/// Like-for-like premium: within each country x Adzuna category having >= MinN valid salaries on BOTH sides, premium = median AI / median Traditional - 1 (same currency). Groups are weighted by the smaller side. Removes most of the job-mix effect.
+	measure 'Comparable-Role AI Salary Premium %' =
+			VAR MinN = [Min Group Size Value]
+			VAR Groups =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( FactJobPosting, DimCountry[country_key], DimCategory[category_key] ),
+			        "@nAI", CALCULATE ( [Total Job Postings], FactJobPosting[salary_valid] = TRUE (), FactJobPosting[ai_group] = "AI-related" ),
+			        "@nTR", CALCULATE ( [Total Job Postings], FactJobPosting[salary_valid] = TRUE (), FactJobPosting[ai_group] = "Traditional" ),
+			        "@mAI", CALCULATE ( MEDIAN ( FactJobPosting[salary_avg] ), FactJobPosting[salary_valid] = TRUE (), FactJobPosting[ai_group] = "AI-related" ),
+			        "@mTR", CALCULATE ( MEDIAN ( FactJobPosting[salary_avg] ), FactJobPosting[salary_valid] = TRUE (), FactJobPosting[ai_group] = "Traditional" )
+			    )
+			VAR Valid = FILTER ( Groups, [@nAI] >= MinN && [@nTR] >= MinN )
+			VAR W = SUMX ( Valid, MIN ( [@nAI], [@nTR] ) )
+			RETURN
+			    IF ( W > 0, DIVIDE ( SUMX ( Valid, MIN ( [@nAI], [@nTR] ) * DIVIDE ( [@mAI], [@mTR] ) ), W ) - 1 )
+		formatString: +0.0%;-0.0%
+		displayFolder: 05 AI Premium
+		lineageTag: 2549ebda-6c32-4473-8868-e5c4bef065a4
+
+	/// How many country x category groups qualify as comparable at the chosen MinN.
+	measure 'Comparable Groups Count' =
+			VAR MinN = [Min Group Size Value]
+			VAR Groups =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( FactJobPosting, DimCountry[country_key], DimCategory[category_key] ),
+			        "@nAI", CALCULATE ( [Total Job Postings], FactJobPosting[salary_valid] = TRUE (), FactJobPosting[ai_group] = "AI-related" ),
+			        "@nTR", CALCULATE ( [Total Job Postings], FactJobPosting[salary_valid] = TRUE (), FactJobPosting[ai_group] = "Traditional" )
+			    )
+			RETURN COUNTROWS ( FILTER ( Groups, [@nAI] >= MinN && [@nTR] >= MinN ) )
+		formatString: 0
+		displayFolder: 05 AI Premium
+		lineageTag: 41200ef7-ad47-4849-a301-85d465f04558
+
+	measure 'Comparable Groups Postings' =
+			VAR MinN = [Min Group Size Value]
+			VAR Groups =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( FactJobPosting, DimCountry[country_key], DimCategory[category_key] ),
+			        "@nAI", CALCULATE ( [Total Job Postings], FactJobPosting[salary_valid] = TRUE (), FactJobPosting[ai_group] = "AI-related" ),
+			        "@nTR", CALCULATE ( [Total Job Postings], FactJobPosting[salary_valid] = TRUE (), FactJobPosting[ai_group] = "Traditional" )
+			    )
+			RETURN SUMX ( FILTER ( Groups, [@nAI] >= MinN && [@nTR] >= MinN ), [@nAI] + [@nTR] )
+		formatString: #,0
+		displayFolder: 05 AI Premium
+		lineageTag: f7c05bcc-7215-4de4-bf2b-0f771845913a
+
+	/// Percentage points of the raw premium explained by job-mix (raw minus comparable-role).
+	measure 'Composition Effect (pp)' = ( [Raw AI Salary Premium %] - [Comparable-Role AI Salary Premium %] ) * 100
+		formatString: 0.0
+		displayFolder: 05 AI Premium
+		lineageTag: cccd9352-4d85-402d-9a67-61bab565e57e
+
+	/// Dynamic narrative text for the Executive Overview.
+	measure 'AI Premium Verdict' =
+			VAR raw = [Raw AI Salary Premium %]
+			VAR cmp = [Comparable-Role AI Salary Premium %]
+			RETURN
+			    SWITCH ( TRUE (),
+			        ISBLANK ( cmp ), "Raw premium " & FORMAT ( raw, "+0%;-0%" ) & " — no comparable group at current Min Group Size",
+			        cmp > 0.10, "AI expertise shows a sizeable like-for-like premium (" & FORMAT ( cmp, "+0.0%" ) & ")",
+			        cmp > 0.0, "Positive but modest like-for-like premium (" & FORMAT ( cmp, "+0.0%" ) & ") — most of the raw gap (" & FORMAT ( raw, "+0%" ) & ") is job mix",
+			        "No like-for-like premium (" & FORMAT ( cmp, "+0.0%;-0.0%" ) & ") — the raw gap is composition"
+			    )
+		displayFolder: 05 AI Premium
+		lineageTag: 14522a5b-dc9b-452a-9a76-be5a3aa58bd1
+
+	/// Postings mentioning the skill(s) in context (via bridge, distinct postings — no double counting).
+	measure 'Skill Postings' = CALCULATE ( [Total Job Postings], CROSSFILTER ( BridgeJobSkill[job_id], FactJobPosting[job_id], BOTH ) )
+		formatString: #,0
+		displayFolder: 06 Skills
+		lineageTag: 487c405b-b980-49a3-9caa-84f464604c44
+
+	/// Share of postings (in the current country/family/AI selection) mentioning the skill. Lower bound: descriptions are truncated at 500 chars. NOTE: never use REMOVEFILTERS(BridgeJobSkill) here — the bridge's expanded table includes FactJobPosting and would drop every fact filter.
+	measure 'Skill Penetration %' = DIVIDE ( [Skill Postings], CALCULATE ( [Total Job Postings], REMOVEFILTERS ( DimSkill ) ) )
+		formatString: 0.0%
+		displayFolder: 06 Skills
+		lineageTag: f0e9b7f2-a48c-4f6b-ae97-1a91e32a9cf0
+
+	measure 'Skill Penetration AI %' = CALCULATE ( [Skill Penetration %], FactJobPosting[ai_group] = "AI-related" )
+		formatString: 0.0%
+		displayFolder: 06 Skills
+		lineageTag: 3828faa2-d30f-4270-8182-908b879d011f
+
+	measure 'Skill Penetration Traditional %' = CALCULATE ( [Skill Penetration %], FactJobPosting[ai_group] = "Traditional" )
+		formatString: 0.0%
+		displayFolder: 06 Skills
+		lineageTag: 10541090-8c66-4cc6-adc1-02ee31e1f6db
+
+	/// Difference in penetration between AI and Traditional postings, in percentage points.
+	measure 'Skill AI Affinity (pp)' = ( [Skill Penetration AI %] - [Skill Penetration Traditional %] ) * 100
+		formatString: +0.0;-0.0
+		displayFolder: 06 Skills
+		lineageTag: d7f44848-15f7-4303-961e-f7f3a6cc8648
+
+	measure 'Skill Salary Index (with skill)' = CALCULATE ( [Salary Index Median], CROSSFILTER ( BridgeJobSkill[job_id], FactJobPosting[job_id], BOTH ) )
+		formatString: 0.00
+		displayFolder: 06 Skills
+		lineageTag: 66d1e2ae-0e6e-4556-9530-b88a41fffc36
+
+	measure 'Skill Salary Index (without skill)' =
+			VAR WithIds = CALCULATETABLE ( VALUES ( BridgeJobSkill[job_id] ) )
+			RETURN CALCULATE ( [Salary Index Median], REMOVEFILTERS ( DimSkill ), FILTER ( ALL ( FactJobPosting[job_id] ), NOT FactJobPosting[job_id] IN WithIds ) )
+		formatString: 0.00
+		displayFolder: 06 Skills
+		lineageTag: 204c6071-13a0-4925-88d2-89b00b2086cc
+
+	/// Median salary index of postings mentioning the skill vs those not mentioning it (same selection). Association, not causation.
+	measure 'Skill Salary Differential %' = DIVIDE ( [Skill Salary Index (with skill)], [Skill Salary Index (without skill)] ) - 1
+		formatString: +0.0%;-0.0%
+		displayFolder: 06 Skills
+		lineageTag: 766b5c3f-b091-4280-a775-dbbc449ca440
+
+	measure 'Skill Valid Salary Postings' = CALCULATE ( [Postings with Valid Salary], CROSSFILTER ( BridgeJobSkill[job_id], FactJobPosting[job_id], BOTH ) )
+		formatString: #,0
+		displayFolder: 06 Skills
+		lineageTag: fb1d9399-9f4e-491e-a879-db14c7f2201a
+
+	/// Number of distinct country x job-family combinations where the skill appears (diversification of opportunity).
+	measure 'Skill Market Reach' =
+			CALCULATE ( COUNTROWS ( SUMMARIZE ( FactJobPosting, DimCountry[country_key], DimJobFamily[job_family_key] ) ),
+			            CROSSFILTER ( BridgeJobSkill[job_id], FactJobPosting[job_id], BOTH ) )
+		formatString: 0
+		displayFolder: 06 Skills
+		lineageTag: 8f4a2ced-ab10-4756-8163-9169b8b40bb7
+
+	measure 'Skills per Posting' = AVERAGEX ( FactJobPosting, FactJobPosting[skill_count] )
+		formatString: 0.00
+		displayFolder: 06 Skills
+		lineageTag: e1b586c2-5f77-4ea3-b345-8d5059cac7a1
+
+	measure 'Postings with ≥1 Skill %' = DIVIDE ( CALCULATE ( [Total Job Postings], FactJobPosting[skill_count] > 0 ), [Total Job Postings] )
+		formatString: 0.0%
+		displayFolder: 06 Skills
+		lineageTag: eef800fc-e4be-4418-8443-c49cdfe07aaa
+
+	measure 'Skill Rank by Penetration' = IF ( NOT ISBLANK ( [Skill Postings] ), RANKX ( ALLSELECTED ( DimSkill[skill] ), [Skill Postings], , DESC, DENSE ) )
+		formatString: 0
+		displayFolder: 06 Skills
+		lineageTag: d35f5191-83fd-44d0-93ef-e4c92164091d
+
+	measure 'Top N Value' = SELECTEDVALUE ( 'WhatIf Top N'[Top N], 15 )
+		formatString: 0
+		displayFolder: 06 Skills
+		lineageTag: ca5754db-e570-4f32-8810-d051257562f9
+
+	/// Use as a visual-level filter (=1) to show only the Top N skills.
+	measure 'Skill in Top N' = IF ( [Skill Rank by Penetration] <= [Top N Value], 1, 0 )
+		formatString: 0
+		displayFolder: 06 Skills
+		lineageTag: 4e7a9f86-48c7-4937-a1b6-30204e9674de
+
+	/// Precomputed pairwise co-occurrence (both directions stored, so each pair appears twice in a matrix).
+	measure 'Co-occurrence Count' = SUM ( SkillCooccurrence[co_occurrence] )
+		formatString: #,0
+		displayFolder: 06 Skills
+		lineageTag: d98012f2-ee58-473a-822a-beb4c451444c
+
+	/// >1 means the two skills co-occur more than expected by chance.
+	measure 'Co-occurrence Lift' = AVERAGE ( SkillCooccurrence[lift] )
+		formatString: 0.00
+		displayFolder: 06 Skills
+		lineageTag: 1719b16f-95f4-4cfa-9b5e-d6ce0cd70170
+
+	measure 'Co-occurrence Jaccard' = AVERAGE ( SkillCooccurrence[jaccard] )
+		formatString: 0.00
+		displayFolder: 06 Skills
+		lineageTag: 6073be70-286a-427b-8632-dd9f0ad189a7
+
+	measure 'Overlap Postings' = SUM ( SkillFamilyOverlap[postings] )
+		formatString: #,0
+		displayFolder: 07 Workforce
+		lineageTag: 8993bfc2-bc37-4033-8ade-7969c9e60784
+
+	/// For a Traditional family x skill cell: how balanced the skill's presence is between that family and AI roles (1 = equally present). Signals transferable skills.
+	measure 'Skill Overlap Index' =
+			VAR ai = CALCULATE ( [Skill Postings], FactJobPosting[ai_group] = "AI-related", REMOVEFILTERS ( DimJobFamily ) )
+			VAR tr = [Skill Postings]
+			RETURN IF ( ai > 0 && tr > 0, DIVIDE ( MIN ( ai, tr ), MAX ( ai, tr ) ) )
+		formatString: 0.00
+		displayFolder: 07 Workforce
+		lineageTag: 8105e5b5-bb17-46a7-9b2e-5c04ac0885f0
+
+	measure 'Transferable Skill Flag' =
+			VAR ai = CALCULATE ( [Skill Postings], FactJobPosting[ai_group] = "AI-related", REMOVEFILTERS ( DimJobFamily ) )
+			VAR tr = CALCULATE ( [Skill Postings], FactJobPosting[ai_group] = "Traditional" )
+			RETURN IF ( ai >= 5 && tr >= 5, "Transferable", IF ( ai >= 5, "AI-specific", IF ( tr >= 5, "Traditional-specific", "Rare" ) ) )
+		displayFolder: 07 Workforce
+		lineageTag: a1652027-e97e-4cc2-91ec-1c9b4f446b82
+
+	/// Herfindahl index of AI postings across job families (1 = all in one family).
+	measure 'AI Demand Concentration (HHI)' =
+			VAR T = ADDCOLUMNS ( VALUES ( DimJobFamily[job_family] ), "@s", DIVIDE ( [AI Job Postings], CALCULATE ( [AI Job Postings], REMOVEFILTERS ( DimJobFamily ) ) ) )
+			RETURN SUMX ( T, [@s] * [@s] )
+		formatString: 0.000
+		displayFolder: 07 Workforce
+		lineageTag: 5d9bf717-32b6-4573-8dd8-79fcaa8c0821
+
+	measure 'Family Share of AI Postings %' = DIVIDE ( [AI Job Postings], CALCULATE ( [AI Job Postings], REMOVEFILTERS ( DimJobFamily ) ) )
+		formatString: 0.0%
+		displayFolder: 07 Workforce
+		lineageTag: 84e97320-8127-4e2e-ae30-c423d4d70142
+
+	measure 'Weight Frequency Value' = SELECTEDVALUE ( 'WhatIf Weight Frequency'[Weight Frequency], 35 )
+		formatString: 0
+		displayFolder: 08 Opportunity Index
+		lineageTag: 07630d8c-1fca-42aa-80f4-0d4239b77724
+
+	measure 'Weight Salary Value' = SELECTEDVALUE ( 'WhatIf Weight Salary'[Weight Salary], 30 )
+		formatString: 0
+		displayFolder: 08 Opportunity Index
+		lineageTag: 3d93d37f-40ab-4aa0-a9c4-b55309b4d972
+
+	measure 'Weight Diversification Value' = SELECTEDVALUE ( 'WhatIf Weight Diversification'[Weight Diversification], 20 )
+		formatString: 0
+		displayFolder: 08 Opportunity Index
+		lineageTag: 256816f9-909a-4e4a-9876-d9428734204c
+
+	measure 'Weight Reliability Value' = SELECTEDVALUE ( 'WhatIf Weight Reliability'[Weight Reliability], 15 )
+		formatString: 0
+		displayFolder: 08 Opportunity Index
+		lineageTag: c979a168-89eb-4f04-b413-65927f2d82f3
+
+	measure 'Weights Total' = [Weight Frequency Value] + [Weight Salary Value] + [Weight Diversification Value] + [Weight Reliability Value]
+		formatString: 0
+		displayFolder: 08 Opportunity Index
+		lineageTag: f3f71f74-9c10-4d59-94cd-29321a966de0
+
+	/// Skill postings / max across selected skills (0-1).
+	measure 'SOI Frequency Score' =
+			VAR mx = MAXX ( ALLSELECTED ( DimSkill[skill] ), [Skill Postings] )
+			RETURN DIVIDE ( [Skill Postings], mx )
+		formatString: 0.00
+		displayFolder: 08 Opportunity Index
+		lineageTag: 1d97abe1-acc2-4608-9922-3aec0c82c87c
+
+	/// Min-max normalised salary differential across selected skills (0-1).
+	measure 'SOI Salary Score' =
+			VAR d  = [Skill Salary Differential %]
+			VAR mn = MINX ( ALLSELECTED ( DimSkill[skill] ), [Skill Salary Differential %] )
+			VAR mx = MAXX ( ALLSELECTED ( DimSkill[skill] ), [Skill Salary Differential %] )
+			RETURN IF ( NOT ISBLANK ( d ), DIVIDE ( d - mn, mx - mn ) )
+		formatString: 0.00
+		displayFolder: 08 Opportunity Index
+		lineageTag: ac9b8240-1420-4d0f-a7e8-dafbf7858173
+
+	/// Market reach / max (0-1).
+	measure 'SOI Diversification Score' =
+			VAR mx = MAXX ( ALLSELECTED ( DimSkill[skill] ), [Skill Market Reach] )
+			RETURN DIVIDE ( [Skill Market Reach], mx )
+		formatString: 0.00
+		displayFolder: 08 Opportunity Index
+		lineageTag: 7c5c8ee6-02c7-4a2c-8fb4-cc9bb53fcd2c
+
+	/// Saturates at 50 postings with valid salary (0-1). Penalises skills estimated on few observations.
+	measure 'SOI Reliability Score' = MIN ( 1, DIVIDE ( [Skill Valid Salary Postings], 50 ) )
+		formatString: 0.00
+		displayFolder: 08 Opportunity Index
+		lineageTag: 72c93bf1-1c06-4042-95c1-e902db91514f
+
+	/// Composite 0-100 index designed for this study (NOT an official statistic). Weighted average of four normalised components; weights come from What-If sliders.
+	measure 'Skill Opportunity Index' =
+			VAR w1 = [Weight Frequency Value]
+			VAR w2 = [Weight Salary Value]
+			VAR w3 = [Weight Diversification Value]
+			VAR w4 = [Weight Reliability Value]
+			VAR tot = w1 + w2 + w3 + w4
+			VAR s = w1 * [SOI Frequency Score] + w2 * COALESCE ( [SOI Salary Score], 0 ) + w3 * [SOI Diversification Score] + w4 * [SOI Reliability Score]
+			RETURN IF ( [Skill Postings] > 0 && tot > 0, 100 * DIVIDE ( s, tot ) )
+		formatString: 0.0
+		displayFolder: 08 Opportunity Index
+		lineageTag: e3b0d3e1-5456-492d-9f9c-5408a2c3f9b0
+
+	measure 'Skill Opportunity Rank' = IF ( NOT ISBLANK ( [Skill Opportunity Index] ), RANKX ( ALLSELECTED ( DimSkill[skill] ), [Skill Opportunity Index], , DESC, DENSE ) )
+		formatString: 0
+		displayFolder: 08 Opportunity Index
+		lineageTag: a1529321-df47-4b4e-a88b-30e4dd26ccc9
+
+	measure 'Top Opportunity Skill' =
+			VAR t = TOPN ( 1, ALLSELECTED ( DimSkill[skill] ), [Skill Opportunity Index], DESC )
+			RETURN MAXX ( t, DimSkill[skill] )
+		displayFolder: 08 Opportunity Index
+		lineageTag: 6a39cb61-e6a1-4415-adee-666bb2f939a5
+
+	measure 'SOI Weights Label' = "Weights — Frequency " & [Weight Frequency Value] & " · Salary " & [Weight Salary Value] & " · Diversification " & [Weight Diversification Value] & " · Reliability " & [Weight Reliability Value] & " (total " & [Weights Total] & ")"
+		displayFolder: 08 Opportunity Index
+		lineageTag: df1bf57b-7bd4-4894-81ab-28b733a7425d
+
+	measure 'Selected Country Label' =
+			VAR n = COUNTROWS ( VALUES ( DimCountry[country_name] ) )
+			RETURN SWITCH ( TRUE (), n = 3 || ISFILTERED ( DimCountry[country_name] ) = FALSE (), "UK · US · India", n = 1, VALUES ( DimCountry[country_name] ), CONCATENATEX ( VALUES ( DimCountry[country_name] ), DimCountry[country_name], " · " ) )
+		displayFolder: 09 Dynamic Text
+		lineageTag: 6c582997-2851-4979-aa34-d4f210be9760
+
+	measure 'Selected Family Label' = IF ( ISFILTERED ( DimJobFamily[job_family] ), CONCATENATEX ( VALUES ( DimJobFamily[job_family] ), DimJobFamily[job_family], ", " ), "All job families" )
+		displayFolder: 09 Dynamic Text
+		lineageTag: 03ac4d57-ff41-4c28-96e4-4b7c5abf36f4
+
+	measure 'Title Executive' = "AI Job Market Intelligence — " & [Selected Country Label] & " · " & FORMAT ( [Total Job Postings], "#,0" ) & " postings"
+		displayFolder: 09 Dynamic Text
+		lineageTag: 22da3625-7c4d-4cc6-989a-301a721820c5
+
+	measure 'Title Salary' = "Salary Intelligence — " & [Selected Country Label] & IF ( [Is Single Currency] = 1, " (" & [Selected Currency] & ")", " (Salary Index, currency-free)" )
+		displayFolder: 09 Dynamic Text
+		lineageTag: 0dc8fd56-6807-4de8-9547-820a34885f9a
+
+	measure 'Title Skills' = "Skills Landscape — " & [Selected Country Label] & " · " & [Selected Family Label]
+		displayFolder: 09 Dynamic Text
+		lineageTag: 63fe6713-2d94-4b36-8e1d-5b4c75d35cb7
+
+	measure 'Title Market' = "Global Market Explorer — " & [Selected Country Label]
+		displayFolder: 09 Dynamic Text
+		lineageTag: 12d9af60-c1af-4357-bac0-8a2b8bef6eef
+
+	measure 'Title Workforce' = "AI Workforce Intelligence — skill overlap & reskilling · " & [Selected Country Label]
+		displayFolder: 09 Dynamic Text
+		lineageTag: 4c371181-ed30-4b72-99f8-98484f5956a1
+
+	measure 'Title Decision Lab' = "Strategic Decision Lab — top skill: " & [Top Opportunity Skill]
+		displayFolder: 09 Dynamic Text
+		lineageTag: 75546179-e62b-4f76-8c55-9562ceea3337
+
+	measure 'KPI Desc AI Share' = FORMAT ( [AI Job Postings], "#,0" ) & " of " & FORMAT ( [Total Job Postings], "#,0" ) & " postings are AI-related"
+		displayFolder: 09 Dynamic Text
+		lineageTag: 17789872-46b9-4420-a0ad-56c86ba97387
+
+	measure 'KPI Desc Coverage' = FORMAT ( [Employer-Stated Salary %], "0%" ) & " employer-stated · " & FORMAT ( 1 - [Employer-Stated Salary %], "0%" ) & " Adzuna-predicted"
+		displayFolder: 09 Dynamic Text
+		lineageTag: a4b15184-02dc-426b-be48-e169a3f66232
+
+	measure 'KPI Desc Premium' = "Raw " & FORMAT ( [Raw AI Salary Premium %], "+0%;-0%" ) & " vs like-for-like " & FORMAT ( [Comparable-Role AI Salary Premium %], "+0.0%;-0.0%" ) & " (" & [Comparable Groups Count] & " comparable groups)"
+		displayFolder: 09 Dynamic Text
+		lineageTag: 57f848c9-c1ef-4dd4-8c76-1417217ca71f
+
+	measure 'KPI Desc Skills' = "Top skill: " & [Top Opportunity Skill] & " · " & FORMAT ( [Postings with ≥1 Skill %], "0%" ) & " of postings have a detectable skill"
+		displayFolder: 09 Dynamic Text
+		lineageTag: be158314-3d55-4548-865e-72c7b0f886f6
+
+	measure 'Data Caveat Text' = "Sample: Adzuna API snapshot (Aug 2026), " & FORMAT ( [Total Job Postings], "#,0" ) & " postings after de-duplication, selected via 5 search keywords. Skills = keyword matching on 500-char descriptions (lower bound). Not representative of the whole labour market."
+		displayFolder: 09 Dynamic Text
+		lineageTag: ffa8f665-41d4-4e0c-928a-109e6b0fb8e3
+
+	column placeholder
+		lineageTag: 768d003f-4cf9-47da-bc4b-1d3b89e2f3fa
+		isNameInferred
+		sourceColumn: [placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("placeholder", BLANK())
+

@@ -1,0 +1,53 @@
+table DimDate
+	lineageTag: b02c4949-a337-41dc-a610-e310c85d9565
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 4b4be791-fc27-456f-9335-210782427ebf
+		sourceColumn: date
+
+	column year
+		dataType: int64
+		lineageTag: aab14c53-3071-45b1-bade-57979793600c
+		summarizeBy: none
+		sourceColumn: year
+
+	column month
+		dataType: int64
+		lineageTag: 2c9a2617-883f-4f26-9f79-854568e3cf24
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_name
+		dataType: string
+		lineageTag: 0c4ed0fc-a5b7-4cf9-bf27-16f815124e0c
+		sourceColumn: month_name
+		sortByColumn: month
+
+	column year_month
+		dataType: string
+		lineageTag: e4a6d11f-c876-4395-b39c-6fcd8de47a3c
+		sourceColumn: year_month
+
+	column quarter
+		dataType: string
+		lineageTag: 75ade8c1-7fdc-47b1-ab78-40875e95060c
+		sourceColumn: quarter
+
+	column week_of_year
+		dataType: int64
+		lineageTag: 67510356-60ef-4694-bd49-244d75fcecc4
+		summarizeBy: none
+		sourceColumn: week_of_year
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\progettobi\data\DimDate.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"date", type date}, {"year", Int64.Type}, {"month", Int64.Type}, {"month_name", type text}, {"year_month", type text}, {"quarter", type text}, {"week_of_year", Int64.Type}}, "en-US")
+				in
+				    Typed
+

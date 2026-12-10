@@ -1,0 +1,4 @@
+﻿country_key,country_code,country_name,currency,currency_symbol,latitude,longitude,fx_to_usd_assumption
+1,gb,United Kingdom,GBP,£,54.0,-2.5,1.27
+2,us,United States,USD,$,39.5,-98.4,1.0
+3,in,India,INR,₹,21.0,78.0,0.0115

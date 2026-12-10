@@ -1,0 +1,30 @@
+table DimCompany
+	lineageTag: c6f1bd25-8b5f-4dcf-afbb-eee5e547f3b8
+
+	column company_key
+		dataType: int64
+		isHidden
+		lineageTag: db23db3c-f40d-4df6-9621-d6fb2c9669c9
+		summarizeBy: none
+		sourceColumn: company_key
+
+	column company
+		dataType: string
+		lineageTag: b61dae47-b9fc-413c-aca4-61aab51bc0ff
+		sourceColumn: company
+
+	column company_clean
+		dataType: string
+		lineageTag: f6477e1c-1b57-414b-855a-d0053d9d3c38
+		sourceColumn: company_clean
+
+	partition DimCompany = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\progettobi\data\DimCompany.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"company_key", Int64.Type}, {"company", type text}, {"company_clean", type text}}, "en-US")
+				in
+				    Typed
+

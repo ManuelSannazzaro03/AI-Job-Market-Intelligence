@@ -1,0 +1,38 @@
+table SkillFamilyOverlap
+	lineageTag: f079509f-1a6f-47e4-8b3d-2e729e6747e9
+
+	column skill_key
+		dataType: int64
+		isHidden
+		lineageTag: 5a258bd6-e5eb-49c0-addf-51c5eb993fc5
+		summarizeBy: none
+		sourceColumn: skill_key
+
+	column job_family_key
+		dataType: int64
+		isHidden
+		lineageTag: 3e9eff87-b7aa-43b8-9f7e-91aff9158174
+		summarizeBy: none
+		sourceColumn: job_family_key
+
+	column ai_group
+		dataType: string
+		lineageTag: 1e119798-759c-4197-ba87-71d4047daf73
+		sourceColumn: ai_group
+
+	column postings
+		dataType: int64
+		lineageTag: 22b717cc-24cd-4fae-86c0-6f1597b3b0a4
+		summarizeBy: none
+		sourceColumn: postings
+
+	partition SkillFamilyOverlap = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\progettobi\data\SkillFamilyOverlap.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"skill_key", Int64.Type}, {"job_family_key", Int64.Type}, {"ai_group", type text}, {"postings", Int64.Type}}, "en-US")
+				in
+				    Typed
+

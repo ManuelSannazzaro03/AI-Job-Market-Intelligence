@@ -1,0 +1,18 @@
+table 'WhatIf Top N'
+	lineageTag: 5c0d3c09-ae18-4807-a1b4-11f9b84b7af1
+
+	column 'Top N'
+		lineageTag: d521946e-e60c-4f5c-89d3-1a973d6a5001
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Top N]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'WhatIf Top N' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(5, 35, 5), "Top N", [Value])
+

@@ -1,0 +1,18 @@
+table 'WhatIf Weight Frequency'
+	lineageTag: 4797d3e1-9f14-45af-9d84-54fcba51d75c
+
+	column 'Weight Frequency'
+		lineageTag: a08dc7fe-7285-437e-ba27-847183513eaf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weight Frequency]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'WhatIf Weight Frequency' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(0, 100, 5), "Weight Frequency", [Value])
+

@@ -1,0 +1,56 @@
+table DimCountry
+	lineageTag: b4e5d3a5-ac5e-4e12-ac2f-b89a4a17f753
+
+	column country_key
+		dataType: int64
+		lineageTag: f23c0ad5-0e88-4fe9-a449-9bb50f5317ef
+		sourceColumn: country_key
+
+	column country_code
+		dataType: string
+		lineageTag: 09280e12-6bab-437d-badd-542590e588a6
+		sourceColumn: country_code
+
+	column country_name
+		dataType: string
+		lineageTag: 293ccab9-b4b5-4737-80c5-06404f1361e2
+		dataCategory: Country
+		sourceColumn: country_name
+
+	column currency
+		dataType: string
+		lineageTag: 00d269ee-3936-4b8b-aafa-7d0d3d1bc011
+		sourceColumn: currency
+
+	column currency_symbol
+		dataType: string
+		lineageTag: c427beb9-caf7-4af4-907b-b664b6e51aa6
+		sourceColumn: currency_symbol
+
+	column latitude
+		dataType: double
+		lineageTag: 42729c30-7084-4419-83a4-cce34158a8a4
+		dataCategory: Latitude
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		lineageTag: fd369dab-da91-4f87-82af-806802f6579f
+		dataCategory: Longitude
+		sourceColumn: longitude
+
+	column fx_to_usd_assumption
+		dataType: double
+		lineageTag: 2dc09ff4-0569-4730-8727-e1683eb2c3ea
+		sourceColumn: fx_to_usd_assumption
+
+	partition DimCountry = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\progettobi\data\DimCountry.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"country_key", Int64.Type}, {"country_code", type text}, {"country_name", type text}, {"currency", type text}, {"currency_symbol", type text}, {"latitude", type number}, {"longitude", type number}, {"fx_to_usd_assumption", type number}}, "en-US")
+				in
+				    Typed
+

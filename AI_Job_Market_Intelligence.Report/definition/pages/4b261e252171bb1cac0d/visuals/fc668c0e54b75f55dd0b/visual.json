@@ -1,0 +1,252 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "fc668c0e54b75f55dd0b",
+  "position": {
+    "x": 646,
+    "y": 164,
+    "z": 7000,
+    "height": 500,
+    "width": 618,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "decompositionTreeVisual",
+    "query": {
+      "queryState": {
+        "Analyze": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "AI Job Postings"
+                }
+              },
+              "queryRef": "_Measures.AI Job Postings",
+              "nativeQueryRef": "AI Job Postings"
+            }
+          ]
+        },
+        "ExplainBy": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimCountry"
+                    }
+                  },
+                  "Property": "country_name"
+                }
+              },
+              "queryRef": "DimCountry.country_name",
+              "nativeQueryRef": "country_name",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimJobFamily"
+                    }
+                  },
+                  "Property": "job_family"
+                }
+              },
+              "queryRef": "DimJobFamily.job_family",
+              "nativeQueryRef": "job_family",
+              "active": false
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactJobPosting"
+                    }
+                  },
+                  "Property": "seniority"
+                }
+              },
+              "queryRef": "FactJobPosting.seniority",
+              "nativeQueryRef": "seniority",
+              "active": false
+            }
+          ]
+        }
+      }
+    },
+    "expansionStates": [
+      {
+        "roles": [
+          "ExplainBy"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "DimCountry.country_name"
+            ],
+            "isCollapsed": true,
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "DimJobFamily.job_family"
+            ],
+            "isCollapsed": true
+          },
+          {
+            "queryRefs": [
+              "FactJobPosting.seniority"
+            ],
+            "isCollapsed": true
+          }
+        ],
+        "root": {}
+      }
+    ],
+    "objects": {
+      "tree": [
+        {
+          "properties": {
+            "effectiveBarsPerLevel": {
+              "expr": {
+                "Literal": {
+                  "Value": "5L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "insights": [
+        {
+          "properties": {
+            "isAINode": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "FactJobPosting"
+                          }
+                        },
+                        "Property": "seniority"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Mid / Unspecified'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Explore AI postings (click + to drill)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "fb974e49711e4ca00958",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "AI Job Postings"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "839dd3a75b88e8b0a09c",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimCountry"
+              }
+            },
+            "Property": "country_name"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "9091d16d8e0806200556",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimJobFamily"
+              }
+            },
+            "Property": "job_family"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "398026f962be513dcdeb",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "FactJobPosting"
+              }
+            },
+            "Property": "seniority"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}

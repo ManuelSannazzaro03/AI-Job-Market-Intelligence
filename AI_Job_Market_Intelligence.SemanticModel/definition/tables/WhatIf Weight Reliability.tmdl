@@ -1,0 +1,18 @@
+table 'WhatIf Weight Reliability'
+	lineageTag: 97979c06-11e9-453b-811b-22ad1eac2ed6
+
+	column 'Weight Reliability'
+		lineageTag: 02933f62-1eba-4b72-9d2e-21ec17c9f844
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weight Reliability]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'WhatIf Weight Reliability' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(0, 100, 5), "Weight Reliability", [Value])
+

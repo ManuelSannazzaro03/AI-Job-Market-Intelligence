@@ -1,0 +1,40 @@
+table DimSkill
+	lineageTag: a7b5c22c-4396-40e4-aae2-1108f5614b59
+
+	column skill_key
+		dataType: int64
+		isHidden
+		lineageTag: 40a67c81-9114-4e4d-8cc7-7db9f67e3f23
+		summarizeBy: none
+		sourceColumn: skill_key
+
+	column skill
+		dataType: string
+		lineageTag: 7777460d-c80d-430d-9661-c1781a89010b
+		sourceColumn: skill
+
+	column skill_group
+		dataType: string
+		lineageTag: bee872fd-5106-4ba6-b95d-f218e574950e
+		sourceColumn: skill_group
+
+	column is_technical
+		dataType: boolean
+		lineageTag: b77659ad-c819-420e-ba0f-d5bb588f8c51
+		sourceColumn: is_technical
+
+	column regex_pattern
+		dataType: string
+		lineageTag: afa96deb-a7af-4193-8984-280b2b7b2d5d
+		sourceColumn: regex_pattern
+
+	partition DimSkill = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\progettobi\data\DimSkill.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"skill_key", Int64.Type}, {"skill", type text}, {"skill_group", type text}, {"is_technical", type logical}, {"regex_pattern", type text}}, "en-US")
+				in
+				    Typed
+

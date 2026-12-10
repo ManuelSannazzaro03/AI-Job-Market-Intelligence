@@ -1,0 +1,18 @@
+table 'WhatIf Weight Salary'
+	lineageTag: 98e606c1-1ac3-4f76-834b-691478184a62
+
+	column 'Weight Salary'
+		lineageTag: df564a50-c355-4485-a7f0-97aa456ab896
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weight Salary]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'WhatIf Weight Salary' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(0, 100, 5), "Weight Salary", [Value])
+

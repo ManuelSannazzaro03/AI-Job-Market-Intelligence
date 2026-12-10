@@ -1,0 +1,36 @@
+﻿skill_key,skill,skill_group,is_technical,regex_pattern
+1,Python,Programming,True,\bpython\b
+2,SQL,Programming,True,\bsql\b
+3,Java,Programming,True,\bjava\b
+4,Machine Learning,AI / ML,True,machine learning|\bml\b
+5,Deep Learning,AI / ML,True,deep learning|neural network
+6,NLP,AI / ML,True,\bnlp\b|natural language
+7,Computer Vision,AI / ML,True,computer vision
+8,Generative AI / LLM,AI / ML,True,generative ai|\bgenai\b|\bllms?\b|large language|chatgpt|gpt
+9,TensorFlow,AI / ML,True,tensorflow
+10,PyTorch,AI / ML,True,pytorch
+11,MLOps,AI / ML,True,mlops
+12,Statistics,AI / ML,True,statistic
+13,Cloud (generic),Cloud & Platform,True,\bcloud\b
+14,AWS,Cloud & Platform,True,\baws\b|amazon web services
+15,Azure,Cloud & Platform,True,\bazure\b
+16,GCP,Cloud & Platform,True,\bgcp\b|google cloud
+17,APIs,Software Engineering,True,\bapis?\b|restful
+18,Agile / Scrum,Software Engineering,True,\bagile\b|scrum
+19,Data Engineering / ETL,Data,True,data engineer|\betl\b|data pipeline
+20,Excel,Data,True,\bexcel\b
+21,Robotics,Industrial Automation,True,robotic
+22,PLC,Industrial Automation,True,\bplc\b
+23,SCADA,Industrial Automation,True,scada
+24,Test Automation,Software Engineering,True,test automation|automation test|automated test|selenium
+25,RPA,Industrial Automation,True,\brpa\b|uipath|blue prism|automation anywhere
+26,CRM / Salesforce,Business Tools,False,\bcrm\b|salesforce
+27,Microsoft Office,Business Tools,False,microsoft office|ms office|\bms word\b|\boutlook\b
+28,Data Entry / Typing,Operational,False,data entry|typing|keyboard
+29,Customer Service,Operational,False,customer service|customer support|customer care|call cent
+30,Communication,Soft Skills,False,communicat
+31,Problem Solving,Soft Skills,False,problem[- ]solving|analytical
+32,Teamwork,Soft Skills,False,\bteam(?:work| player)
+33,Healthcare domain,Domain,False,healthcare|medical|clinical|patient
+34,Finance domain,Domain,False,financial|banking|fintech|insurance
+35,Security Clearance,Domain,False,security clearance|clearance|\bsc cleared\b|\bdv cleared\b

@@ -1,0 +1,69 @@
+table SkillCooccurrence
+	lineageTag: 13e2a8dd-1fc2-4a55-9560-692ff033791b
+
+	column skill_key_a
+		dataType: int64
+		isHidden
+		lineageTag: 55e66645-6cd7-44ef-a96d-53b152dacde4
+		summarizeBy: none
+		sourceColumn: skill_key_a
+
+	column skill_key_b
+		dataType: int64
+		isHidden
+		lineageTag: be743791-ba08-4268-b718-2a564b5ce91a
+		summarizeBy: none
+		sourceColumn: skill_key_b
+
+	column co_occurrence
+		dataType: int64
+		lineageTag: 3ec74e19-efcd-4648-94ad-c2047e40f5d8
+		summarizeBy: none
+		sourceColumn: co_occurrence
+
+	column skill_a
+		dataType: string
+		lineageTag: 83c2dae9-c60e-4b4a-aa04-e116a5fe2021
+		sourceColumn: skill_a
+
+	column skill_b
+		dataType: string
+		lineageTag: cfde8746-e3d1-4833-aa9e-ec1545886771
+		sourceColumn: skill_b
+
+	column support_a
+		dataType: int64
+		lineageTag: b767745e-d8d4-48bd-bca4-770eed5bf68d
+		summarizeBy: none
+		sourceColumn: support_a
+
+	column support_b
+		dataType: int64
+		lineageTag: 46785ecc-e2bf-43eb-95a5-928f644bd86a
+		summarizeBy: none
+		sourceColumn: support_b
+
+	column jaccard
+		dataType: double
+		formatString: 0.00
+		lineageTag: d5d31ed3-31ac-443a-8593-8364dddf5a6c
+		summarizeBy: none
+		sourceColumn: jaccard
+
+	column lift
+		dataType: double
+		formatString: 0.00
+		lineageTag: 1a0a1975-f286-4a9a-b49d-297ebe860932
+		summarizeBy: none
+		sourceColumn: lift
+
+	partition SkillCooccurrence = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\progettobi\data\SkillCooccurrence.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"skill_key_a", Int64.Type}, {"skill_key_b", Int64.Type}, {"co_occurrence", Int64.Type}, {"skill_a", type text}, {"skill_b", type text}, {"support_a", Int64.Type}, {"support_b", Int64.Type}, {"jaccard", type number}, {"lift", type number}}, "en-US")
+				in
+				    Typed
+

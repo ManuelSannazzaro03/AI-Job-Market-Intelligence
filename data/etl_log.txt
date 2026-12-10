@@ -1,0 +1,20 @@
+[T01] Loaded 1696 rows x 19 cols from raw/ai_job_market_dataset.csv
+[T02] Schema validated (19 expected columns present)
+[T03] Trimmed text columns; title_clean & company_clean standardised (legal suffixes removed, 1 null company -> 'Unknown company')
+[T04] Duplicates removed: 29 (rule: same title+company+location+description, keep most recent 'created'). Adzuna ids were all unique; these are re-posts.
+[T05] Currency validated against country (0 mismatches): GBP=UK, USD=US, INR=India
+[T06] Salary quality: 1495 with salary, 9 outliers (3xIQR by country, flagged not removed), 4 implausible (<5% country median). salary_valid used by all salary measures.
+[T07] Salary Index = salary / country median of valid salaries (medians: {'gb': 43459.0, 'in': 775000.0, 'us': 77161.0}). salary_usd_ref uses editable reference FX (secondary, flagged as assumption).
+[T08] salary_band_country: within-country percentile bands (Bottom 25% ... Top 10%)
+[T09] job_family (10 families + Other) and seniority derived from title via ordered regex taxonomy
+[T10] AI label validated: {"AI in title": 877, "Non-AI": 673, "AI in description only": 96, "AI label without detectable keyword": 21}
+[T11] location_city / map_location derived (country-level fallback for 'UK','US','India')
+[T12] created_date typed; posting_recency flag (92% of postings are Jun-Aug 2026; older dates are stale re-indexed ads, NOT a time series)
+[T13] Skill extraction (keyword/regex on title+description, 500-char truncated text): kept 35 skills with support>=5, dropped ['C++', 'R', 'Docker / Kubernetes', 'Linux', 'Git', 'Power BI / Tableau']
+[T14] Dimensions built: country 3, company 751, category 23, job_family 11, keyword 5, date 2922, skill 35
+[T15] FactJobPosting: 1667 rows, 34 cols (description replaced by 180-char snippet to keep the model light)
+[T16] BridgeJobSkill: 1556 job-skill pairs across 1090 postings (65% of postings have >=1 detected skill)
+[T17] SkillCooccurrence: 194 pairs (co_occurrence, jaccard, lift); symmetric table has 388 rows
+[T18] SkillFamilyOverlap: 151 rows (skill x family x AI group)
+[T19] Comparable groups (country x category with >=10 valid salaries in BOTH AI and Traditional): 1 groups -> [[1, 11]]
+[T20] Written: FactJobPosting (1667), DimCountry (3), DimCompany (751), DimCategory (23), DimJobFamily (11), DimSearchKeyword (5), DimDate (2922), DimSkill (35), BridgeJobSkill (1556), SkillCooccurrence (388), SkillFamilyOverlap (151), RemovedDuplicates (29)

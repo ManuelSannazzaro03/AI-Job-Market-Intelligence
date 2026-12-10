@@ -1,0 +1,12 @@
+﻿job_family_key,job_family,family_type,sort_order
+1,AI / ML Engineering,Tech / Automation,1
+2,Data Science & Research,Tech / Automation,2
+3,Industrial & Process Automation,Tech / Automation,3
+4,Software & Test Automation,Tech / Automation,4
+5,Customer Service,Business / Operations,5
+6,Data Entry & Administration,Business / Operations,6
+7,Sales & Account Management,Business / Operations,7
+8,Management & Leadership,Business / Operations,8
+9,Engineering (other),Business / Operations,9
+10,Analyst & Consulting,Business / Operations,10
+11,Other,Business / Operations,11

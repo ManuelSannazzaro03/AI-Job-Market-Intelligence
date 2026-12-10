@@ -1,0 +1,256 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 2265.6746244336878,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 2556,
+            "y": 14
+          },
+          "nodeIndex": "DimCountry",
+          "nodeLineageTag": "b4e5d3a5-ac5e-4e12-ac2f-b89a4a17f753",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2840,
+            "y": 0
+          },
+          "nodeIndex": "FactJobPosting",
+          "nodeLineageTag": "ab5b4332-ed73-49b9-b94e-2c850da455d1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 86
+          },
+          "nodeIndex": "BridgeJobSkill",
+          "nodeLineageTag": "bcae50be-f8d2-4df0-b3f6-c797cf7c8376",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 284,
+            "y": 74
+          },
+          "nodeIndex": "DimCategory",
+          "nodeLineageTag": "c153a3de-a02d-418b-96e1-5a093ffcaaf2",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 568,
+            "y": 74
+          },
+          "nodeIndex": "DimCompany",
+          "nodeLineageTag": "c6f1bd25-8b5f-4dcf-afbb-eee5e547f3b8",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852,
+            "y": 26
+          },
+          "nodeIndex": "DimDate",
+          "nodeLineageTag": "b02c4949-a337-41dc-a610-e310c85d9565",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136,
+            "y": 62
+          },
+          "nodeIndex": "DimJobFamily",
+          "nodeLineageTag": "e25e1345-9770-46a7-a6b2-cea85a95688a",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420,
+            "y": 74
+          },
+          "nodeIndex": "DimSearchKeyword",
+          "nodeLineageTag": "48f1a450-8db6-42f4-83a9-e264bd15cdbc",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704,
+            "y": 50
+          },
+          "nodeIndex": "DimSkill",
+          "nodeLineageTag": "a7b5c22c-4396-40e4-aae2-1108f5614b59",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1988,
+            "y": 2
+          },
+          "nodeIndex": "SkillCooccurrence",
+          "nodeLineageTag": "13e2a8dd-1fc2-4a55-9560-692ff033791b",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2272,
+            "y": 62
+          },
+          "nodeIndex": "SkillFamilyOverlap",
+          "nodeLineageTag": "f079509f-1a6f-47e4-8b3d-2e729e6747e9",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3124,
+            "y": 50
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "55ed57fc-6bf4-45d5-bd85-07fbdec6f152",
+          "size": {
+            "height": 310.5789230324026,
+            "width": 261.04808189281766
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3408,
+            "y": 50
+          },
+          "nodeIndex": "WhatIf Min Group Size",
+          "nodeLineageTag": "775aa79a-f55d-4f91-8f7e-a140507ecf81",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3692,
+            "y": 50
+          },
+          "nodeIndex": "WhatIf Top N",
+          "nodeLineageTag": "5c0d3c09-ae18-4807-a1b4-11f9b84b7af1",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3976,
+            "y": 50
+          },
+          "nodeIndex": "WhatIf Weight Diversification",
+          "nodeLineageTag": "557fb2e6-d6d6-4f71-831e-f5d569856d02",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4260,
+            "y": 50
+          },
+          "nodeIndex": "WhatIf Weight Frequency",
+          "nodeLineageTag": "4797d3e1-9f14-45af-9d84-54fcba51d75c",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4544,
+            "y": 50
+          },
+          "nodeIndex": "WhatIf Weight Reliability",
+          "nodeLineageTag": "97979c06-11e9-453b-811b-22ad1eac2ed6",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4828,
+            "y": 50
+          },
+          "nodeIndex": "WhatIf Weight Salary",
+          "nodeLineageTag": "98e606c1-1ac3-4f76-834b-691478184a62",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Tutte le tabelle",
+      "zoomValue": 125.7020743087444,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Tutte le tabelle",
+  "defaultDiagram": "Tutte le tabelle"
+}

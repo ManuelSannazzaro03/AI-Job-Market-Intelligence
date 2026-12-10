@@ -1,0 +1,139 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "name": "34afb13e3ba430c9aeaa",
+  "position": {
+    "x": 16,
+    "y": 56,
+    "z": 1000,
+    "height": 610,
+    "width": 610,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "DATA",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#22D3EE",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Kaggle 'AI Job Market 2026' (Adzuna API, Aug 2026). 1,696 raw rows → 1,667 after removing re-posts (same title, company, location, description). UK 737 · US 742 · India 188.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#E2E8F0",
+                      "fontWeight": "normal",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Postings were collected with 5 keywords (artificial intelligence, automation, machine learning vs customer service, data entry): the AI/Traditional split follows the sampling design.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#E2E8F0",
+                      "fontWeight": "normal",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "ETL",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#22D3EE",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Python script (scripts/etl_ai_job_market.py, steps T01–T21): cleaning, duplicate rule, salary quality flags (missing, Adzuna-predicted, 3×IQR outliers), job family & seniority from titles, skill extraction by keyword on title + description, star schema with Job–Skill bridge.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#E2E8F0",
+                      "fontWeight": "normal",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "LIMITS",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#22D3EE",
+                      "fontWeight": "bold",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Snapshot, not a time series · descriptions cut at 500 characters (skill shares are lower bounds) · 94% of US and 61% of UK salaries are Adzuna estimates · India has 16 valid salaries · associations, not causal effects.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#E2E8F0",
+                      "fontWeight": "normal",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

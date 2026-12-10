@@ -1,0 +1,30 @@
+table DimCategory
+	lineageTag: c153a3de-a02d-418b-96e1-5a093ffcaaf2
+
+	column category_key
+		dataType: int64
+		isHidden
+		lineageTag: d0981348-5db4-4b4f-a856-719c94e39255
+		summarizeBy: none
+		sourceColumn: category_key
+
+	column category
+		dataType: string
+		lineageTag: 8f7302ea-29fb-46f8-895a-ae4f382401c9
+		sourceColumn: category
+
+	column category_short
+		dataType: string
+		lineageTag: 4e008a2a-77f1-4414-88be-018a79f2a081
+		sourceColumn: category_short
+
+	partition DimCategory = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\progettobi\data\DimCategory.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"category_key", Int64.Type}, {"category", type text}, {"category_short", type text}}, "en-US")
+				in
+				    Typed
+

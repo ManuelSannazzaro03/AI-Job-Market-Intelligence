@@ -1,0 +1,33 @@
+model Model
+	culture: it-IT
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: it-IT
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table DimCountry
+ref table FactJobPosting
+ref table DimCompany
+ref table DimCategory
+ref table DimJobFamily
+ref table DimSearchKeyword
+ref table DimDate
+ref table DimSkill
+ref table BridgeJobSkill
+ref table SkillCooccurrence
+ref table SkillFamilyOverlap
+ref table _Measures
+ref table 'WhatIf Weight Frequency'
+ref table 'WhatIf Weight Salary'
+ref table 'WhatIf Weight Diversification'
+ref table 'WhatIf Weight Reliability'
+ref table 'WhatIf Min Group Size'
+ref table 'WhatIf Top N'
+
+ref cultureInfo it-IT
+

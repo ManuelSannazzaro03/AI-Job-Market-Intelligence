@@ -1,0 +1,45 @@
+relationship Fact_Country
+	fromColumn: FactJobPosting.country_key
+	toColumn: DimCountry.country_key
+
+relationship Fact_Company
+	fromColumn: FactJobPosting.company_key
+	toColumn: DimCompany.company_key
+
+relationship Fact_Category
+	fromColumn: FactJobPosting.category_key
+	toColumn: DimCategory.category_key
+
+relationship Fact_JobFamily
+	fromColumn: FactJobPosting.job_family_key
+	toColumn: DimJobFamily.job_family_key
+
+relationship Fact_Keyword
+	fromColumn: FactJobPosting.search_keyword_key
+	toColumn: DimSearchKeyword.search_keyword_key
+
+relationship Fact_Date
+	fromColumn: FactJobPosting.created_date
+	toColumn: DimDate.date
+
+relationship Bridge_Fact
+	crossFilteringBehavior: bothDirections
+	fromColumn: BridgeJobSkill.job_id
+	toColumn: FactJobPosting.job_id
+
+relationship Bridge_Skill
+	fromColumn: BridgeJobSkill.skill_key
+	toColumn: DimSkill.skill_key
+
+relationship Overlap_Skill
+	fromColumn: SkillFamilyOverlap.skill_key
+	toColumn: DimSkill.skill_key
+
+relationship Overlap_Family
+	fromColumn: SkillFamilyOverlap.job_family_key
+	toColumn: DimJobFamily.job_family_key
+
+relationship Cooc_SkillA
+	fromColumn: SkillCooccurrence.skill_key_a
+	toColumn: DimSkill.skill_key
+

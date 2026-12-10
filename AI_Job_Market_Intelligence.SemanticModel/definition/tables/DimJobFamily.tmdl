@@ -1,0 +1,38 @@
+table DimJobFamily
+	lineageTag: e25e1345-9770-46a7-a6b2-cea85a95688a
+
+	column job_family_key
+		dataType: int64
+		isHidden
+		lineageTag: 0e690be6-4a41-4d14-b318-4d0e6cea81b6
+		summarizeBy: none
+		sourceColumn: job_family_key
+
+	column job_family
+		dataType: string
+		lineageTag: 0456d3db-1595-4f8c-99c4-6bf92c1ece83
+		sourceColumn: job_family
+		sortByColumn: sort_order
+
+	column family_type
+		dataType: string
+		lineageTag: 58a70ac2-e5e2-4016-be4f-69a268553691
+		sourceColumn: family_type
+
+	column sort_order
+		dataType: int64
+		isHidden
+		lineageTag: f4a05232-95c5-492b-a419-4c548260a789
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition DimJobFamily = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\progettobi\data\DimJobFamily.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"job_family_key", Int64.Type}, {"job_family", type text}, {"family_type", type text}, {"sort_order", Int64.Type}}, "en-US")
+				in
+				    Typed
+

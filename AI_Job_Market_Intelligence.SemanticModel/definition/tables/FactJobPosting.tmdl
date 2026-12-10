@@ -1,0 +1,209 @@
+table FactJobPosting
+	lineageTag: ab5b4332-ed73-49b9-b94e-2c850da455d1
+
+	column job_id
+		dataType: int64
+		isHidden
+		lineageTag: 99d4ec32-a568-4c61-97a1-07f297be04c5
+		summarizeBy: none
+		sourceColumn: job_id
+
+	column country_key
+		dataType: int64
+		isHidden
+		lineageTag: 070cbb9f-235e-4b18-8971-38b428f5a10e
+		summarizeBy: none
+		sourceColumn: country_key
+
+	column company_key
+		dataType: int64
+		isHidden
+		lineageTag: 2be7bdac-3c4c-4dfe-8282-bca7e3c912d9
+		summarizeBy: none
+		sourceColumn: company_key
+
+	column category_key
+		dataType: int64
+		isHidden
+		lineageTag: 07a898b6-d59f-41e0-afe4-e4d0a5757b4b
+		summarizeBy: none
+		sourceColumn: category_key
+
+	column job_family_key
+		dataType: int64
+		isHidden
+		lineageTag: 5df109a9-e68c-48d9-bed4-5ebf7ce35120
+		summarizeBy: none
+		sourceColumn: job_family_key
+
+	column search_keyword_key
+		dataType: int64
+		isHidden
+		lineageTag: 3e652e75-ebbd-4b5b-9a1d-aa887dd20ac7
+		summarizeBy: none
+		sourceColumn: search_keyword_key
+
+	column created_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 59b112bf-6ba0-46a0-b00c-fca9686a6fa6
+		sourceColumn: created_date
+
+	column job_title
+		dataType: string
+		lineageTag: a7d90443-8322-45e4-bd60-13b0bbdb1571
+		sourceColumn: job_title
+
+	column seniority
+		dataType: string
+		lineageTag: af0ca799-ee3e-4753-a902-44fa62ff4ad0
+		sourceColumn: seniority
+
+	column contract_type
+		dataType: string
+		lineageTag: 76abf76d-ccc7-4379-bc1c-79daf4baa50f
+		sourceColumn: contract_type
+
+	column contract_time
+		dataType: string
+		lineageTag: 5a35f1dc-96d1-4397-a106-0dcff84b9d0c
+		sourceColumn: contract_time
+
+	column location
+		dataType: string
+		lineageTag: 1947a9cd-0d85-492b-8ce4-55cb13719641
+		sourceColumn: location
+
+	column location_city
+		dataType: string
+		lineageTag: bbdba73f-b913-441c-9233-025fb5c87937
+		dataCategory: City
+		sourceColumn: location_city
+
+	column map_location
+		dataType: string
+		lineageTag: 140e3a5d-f822-4c05-9639-43b1c539c51b
+		dataCategory: Place
+		sourceColumn: map_location
+
+	column is_ai_related
+		dataType: boolean
+		lineageTag: 1d2901a6-6a2b-495b-a95b-6545b0d99661
+		sourceColumn: is_ai_related
+
+	column ai_group
+		dataType: string
+		lineageTag: ee626af7-286d-428b-901a-be7bb9aa5a67
+		sourceColumn: ai_group
+
+	column ai_label_source
+		dataType: string
+		lineageTag: 22965618-ebd4-4006-acd0-0269ed360a6c
+		sourceColumn: ai_label_source
+
+	column ai_label_confidence
+		dataType: string
+		lineageTag: d4e65586-4de2-47e5-a4ca-6fc06c786097
+		sourceColumn: ai_label_confidence
+
+	column salary_min
+		dataType: double
+		formatString: #,0
+		lineageTag: 682e2719-5dc5-4fde-aed1-85a28df93ce8
+		summarizeBy: none
+		sourceColumn: salary_min
+
+	column salary_max
+		dataType: double
+		formatString: #,0
+		lineageTag: 60374f20-cf19-41a1-8c3c-5bc637278c34
+		summarizeBy: none
+		sourceColumn: salary_max
+
+	column salary_avg
+		dataType: double
+		formatString: #,0
+		lineageTag: 138dd8c6-e8aa-43ff-950b-bfa4eedf723a
+		summarizeBy: none
+		sourceColumn: salary_avg
+
+	column salary_source
+		dataType: string
+		lineageTag: a474fc4c-894e-46bf-beda-900f85e5c639
+		sourceColumn: salary_source
+
+	column salary_is_range
+		dataType: boolean
+		lineageTag: dc119fb3-8cbd-43e5-91d1-a042af85bcf5
+		sourceColumn: salary_is_range
+
+	column has_salary
+		dataType: boolean
+		lineageTag: af47c469-f80a-45cd-baea-84f2fb484be5
+		sourceColumn: has_salary
+
+	column salary_valid
+		dataType: boolean
+		lineageTag: 59e01016-4afc-4178-bab7-b2011109cbe9
+		sourceColumn: salary_valid
+
+	column salary_outlier_flag
+		dataType: boolean
+		lineageTag: ac399acf-88b6-42a3-b97e-8755ac3019fb
+		sourceColumn: salary_outlier_flag
+
+	column salary_implausible_flag
+		dataType: boolean
+		lineageTag: 3165d292-f0c5-429a-af6e-4bf31d4219b1
+		sourceColumn: salary_implausible_flag
+
+	column salary_index
+		dataType: double
+		formatString: 0.00
+		lineageTag: 130b4584-9a2e-4e9f-889f-a0e12ff1ed20
+		summarizeBy: none
+		sourceColumn: salary_index
+
+	column salary_usd_ref
+		dataType: double
+		formatString: #,0
+		lineageTag: abdbf57b-8059-4047-bcdb-fc7e2db9e38f
+		summarizeBy: none
+		sourceColumn: salary_usd_ref
+
+	column salary_band_country
+		dataType: string
+		lineageTag: c7d5217c-693c-42ff-9d97-89424687d0bf
+		sourceColumn: salary_band_country
+
+	column skill_count
+		dataType: int64
+		lineageTag: ed9c2000-0802-47ed-9959-bf8426841c2f
+		summarizeBy: none
+		sourceColumn: skill_count
+
+	column description_truncated
+		dataType: boolean
+		lineageTag: 6ab659e4-1647-4d4d-bfaa-cb446df660a9
+		sourceColumn: description_truncated
+
+	column posting_recency
+		dataType: string
+		lineageTag: 33cd1346-ca68-4356-8331-2cea24461ce0
+		sourceColumn: posting_recency
+
+	column description_snippet
+		dataType: string
+		lineageTag: bcfa4b64-a758-4d34-9214-cb2f1ff6a792
+		sourceColumn: description_snippet
+
+	partition FactJobPosting = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\progettobi\data\FactJobPosting.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"job_id", Int64.Type}, {"country_key", Int64.Type}, {"company_key", Int64.Type}, {"category_key", Int64.Type}, {"job_family_key", Int64.Type}, {"search_keyword_key", Int64.Type}, {"created_date", type date}, {"job_title", type text}, {"seniority", type text}, {"contract_type", type text}, {"contract_time", type text}, {"location", type text}, {"location_city", type text}, {"map_location", type text}, {"is_ai_related", type logical}, {"ai_group", type text}, {"ai_label_source", type text}, {"ai_label_confidence", type text}, {"salary_min", type number}, {"salary_max", type number}, {"salary_avg", type number}, {"salary_source", type text}, {"salary_is_range", type logical}, {"has_salary", type logical}, {"salary_valid", type logical}, {"salary_outlier_flag", type logical}, {"salary_implausible_flag", type logical}, {"salary_index", type number}, {"salary_usd_ref", type number}, {"salary_band_country", type text}, {"skill_count", Int64.Type}, {"description_truncated", type logical}, {"posting_recency", type text}, {"description_snippet", type text}}, "en-US")
+				in
+				    Typed
+

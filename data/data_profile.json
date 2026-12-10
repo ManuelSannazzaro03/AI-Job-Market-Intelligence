@@ -1,0 +1,74 @@
+{
+  "rows_raw": 1696,
+  "rows_clean": 1667,
+  "duplicates_removed": 29,
+  "ai_share": 0.5962807438512298,
+  "salary_coverage": 0.8968206358728255,
+  "salary_valid_share": 0.8890221955608878,
+  "by_country": {
+    "1": {
+      "postings": 737,
+      "ai_share": 0.539,
+      "salary_cov": 1.0
+    },
+    "2": {
+      "postings": 742,
+      "ai_share": 0.596,
+      "salary_cov": 1.0
+    },
+    "3": {
+      "postings": 188,
+      "ai_share": 0.824,
+      "salary_cov": 0.085
+    }
+  },
+  "median_salary_local_by_country_group": {
+    "AI-related": {
+      "1": 57500.0,
+      "2": 124649.0,
+      "3": 775000.0
+    },
+    "Traditional": {
+      "1": 27138.0,
+      "2": 40595.0,
+      "3": NaN
+    }
+  },
+  "skill_support": {
+    "Machine Learning": 377,
+    "Customer Service": 329,
+    "Healthcare domain": 150,
+    "Finance domain": 113,
+    "Data Entry / Typing": 86,
+    "Generative AI / LLM": 56,
+    "Security Clearance": 50,
+    "Cloud (generic)": 42,
+    "Communication": 40,
+    "Robotics": 37,
+    "Agile / Scrum": 27,
+    "Test Automation": 21,
+    "Python": 19,
+    "Data Engineering / ETL": 17,
+    "Problem Solving": 17,
+    "PLC": 15,
+    "APIs": 14,
+    "Deep Learning": 13,
+    "Excel": 13,
+    "Azure": 13,
+    "Statistics": 12,
+    "AWS": 11,
+    "NLP": 10,
+    "Computer Vision": 8,
+    "Teamwork": 8,
+    "PyTorch": 7,
+    "Java": 7,
+    "MLOps": 6,
+    "CRM / Salesforce": 6,
+    "SCADA": 6,
+    "SQL": 6,
+    "GCP": 5,
+    "TensorFlow": 5,
+    "Microsoft Office": 5,
+    "RPA": 5
+  }
+}

@@ -1,0 +1,18 @@
+table 'WhatIf Weight Diversification'
+	lineageTag: 557fb2e6-d6d6-4f71-831e-f5d569856d02
+
+	column 'Weight Diversification'
+		lineageTag: e86f7b86-b523-4182-b609-17bcceeddbce
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weight Diversification]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'WhatIf Weight Diversification' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(0, 100, 5), "Weight Diversification", [Value])
+

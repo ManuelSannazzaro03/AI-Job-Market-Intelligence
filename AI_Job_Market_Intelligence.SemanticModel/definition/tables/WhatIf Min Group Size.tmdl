@@ -1,0 +1,18 @@
+table 'WhatIf Min Group Size'
+	lineageTag: 775aa79a-f55d-4f91-8f7e-a140507ecf81
+
+	column 'Min Group Size'
+		lineageTag: 6c6af34c-1f40-4450-a621-9c6ad133d026
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Min Group Size]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'WhatIf Min Group Size' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(5, 50, 5), "Min Group Size", [Value])
+
