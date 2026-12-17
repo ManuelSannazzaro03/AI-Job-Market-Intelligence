@@ -23,11 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Comparable-Role AI Salary Premium %"
+                  "Property": "Comparable Premium KPI"
                 }
               },
-              "queryRef": "_Measures.Comparable-Role AI Salary Premium %",
-              "nativeQueryRef": "Comparable-Role AI Salary Premium %"
+              "queryRef": "_Measures.Comparable Premium KPI",
+              "nativeQueryRef": "Comparable Premium KPI",
+              "displayName": "Like-for-like AI premium · comparable groups"
             }
           ]
         }

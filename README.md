@@ -14,7 +14,7 @@ Source dataset: Kaggle, *AI Job Market 2026: Automation vs Traditional Role*.
 | `AI_Job_Market_Intelligence.pbix` | Single-file version of the report |
 | `data/` | Cleaned star-schema CSVs (fact + dimensions), data profile and ETL log |
 | `scripts/etl_ai_job_market.py` | Python ETL: cleaning, deduplication, AI labelling, salary normalisation, skill extraction |
-| `scripts/build_pbir_v2.py` | Script that generates the report pages |
+| `scripts/build_pbir_v2.py` | Script used for the first layout of the report pages (the report was refined in Power BI Desktop afterwards) |
 | `theme/AI_Job_Market_Dark.json` | Custom dark theme |
 | `archive.zip` | Original raw dataset |
 
@@ -27,14 +27,28 @@ Star schema built around `FactJobPosting`, with these dimensions:
 
 DAX measures live in `_Measures`. What-if parameters (score weights, minimum group size, Top N) let users try their own scenarios.
 
+## Data preparation
+
+- 1,696 raw Adzuna ads → 1,667 after removing re-posts (same title, company, location, description).
+- Ads published once per city are collapsed into one vacancy (same title, company, country): **1,060 unique vacancies** (UK 507 · US 375 · India 178). The original number of ads is kept in `n_ads_grouped` (measure *Advertised Ads*).
+- Salaries are compared with a currency-free **Salary Index** (salary ÷ country median of valid salaries).
+- Every ETL step is numbered (T01–T21) and logged in `data/etl_log.txt`.
+
+## Key results
+
+- Raw AI salary premium: **+116%** (UK +96%, US +185%), mostly driven by job mix.
+- Like-for-like premium (same country × Adzuna category, ≥10 valid salaries on both sides): **+2.6%**, based on a single group (UK · IT), so it is indicative.
+- India has no traditional-role salaries in the sample, so no AI vs traditional salary comparison is possible there.
+
+Limits are documented on the *Methodology* page of the report.
+
 ## How to open it
 
-1. Clone the repository into `C:\progettobi`, the path the Power Query sources point to. You can also update the paths in the M queries.
-2. Open `AI_Job_Market_Intelligence.pbip` in Power BI Desktop.
-3. Refresh the data.
+1. Open `AI_Job_Market_Intelligence.pbix` (data already included), or `AI_Job_Market_Intelligence.pbip` in Power BI Desktop.
+2. To refresh the data, set the `DataFolder` parameter (Transform data → Parameters) to the full path of the `data` folder, ending with `\`. The default is `C:\progettobi\data\`.
 
 To regenerate the CSVs from the raw dataset:
 
 ```bash
-python scripts/etl_ai_job_market.py
+python scripts/etl_ai_job_market.py --input data/ai_job_market_dataset.csv --out data
 ```

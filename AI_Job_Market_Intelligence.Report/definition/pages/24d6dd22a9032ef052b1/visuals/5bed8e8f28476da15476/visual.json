@@ -21,10 +21,22 @@
                   {
                     "value": "KPI DEFINITIONS",
                     "textStyle": {
-                      "fontWeight": "bold",
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",
-                      "color": "#22d3ee"
+                      "color": "#22d3ee",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Unique vacancy = one row per title + company + country (multi-city copies collapsed). Advertised Ads = original Adzuna ads behind those vacancies.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#e2e8f0"
                     }
                   }
                 ]
@@ -44,7 +56,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Raw AI Salary Premium = median index of AI postings ÷ median of traditional postings − 1.",
+                    "value": "Raw AI Salary Premium = median index of AI postings ÷ median of traditional postings − 1, shown only when both sides have ≥10 valid salaries.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
@@ -56,7 +68,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Comparable-Role Premium = same ratio inside country × Adzuna category groups with ≥10 valid salaries on both sides, weighted by the smaller side.",
+                    "value": "Comparable-Role Premium = same ratio inside country × Adzuna category groups with ≥10 valid salaries on both sides, weighted by the smaller side. The KPI card shows how many groups it rests on.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
@@ -68,7 +80,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Skill Penetration = postings mentioning the skill ÷ postings in the selection. Skill Salary Differential = median index with the skill ÷ without − 1.",
+                    "value": "Skill Penetration = postings mentioning the skill ÷ postings in the selection. Skill Salary Differential = median index with the skill ÷ without − 1, shown only with ≥10 valid salaries for the skill.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",
@@ -80,7 +92,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Skill Opportunity Index (0–100) = weighted average of Frequency, Salary differential, Diversification (country × family reach) and Reliability (valid salaries, capped at 50), each scaled 0–1. Default weights 35/30/20/15, editable on page 5.",
+                    "value": "Skill Opportunity Index (0–100) = weighted average of Frequency, Salary differential, Diversification (country × family reach) and Reliability (valid salaries, capped at 50), each scaled 0–1. Default weights 35/30/20/15. Composite measure designed for this study, not an official statistic.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9pt",

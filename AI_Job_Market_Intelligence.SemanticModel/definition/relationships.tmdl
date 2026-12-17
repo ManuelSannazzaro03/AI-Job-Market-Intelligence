@@ -23,7 +23,6 @@ relationship Fact_Date
 	toColumn: DimDate.date
 
 relationship Bridge_Fact
-	crossFilteringBehavior: bothDirections
 	fromColumn: BridgeJobSkill.job_id
 	toColumn: FactJobPosting.job_id
 

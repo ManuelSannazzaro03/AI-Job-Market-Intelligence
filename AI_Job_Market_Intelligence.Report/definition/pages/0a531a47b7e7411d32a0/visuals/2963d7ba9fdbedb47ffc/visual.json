@@ -42,11 +42,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "AI Job Postings"
+                  "Property": "Valid Salaries AI"
                 }
               },
-              "queryRef": "_Measures.AI Job Postings",
-              "nativeQueryRef": "AI Job Postings"
+              "queryRef": "_Measures.Valid Salaries AI",
+              "nativeQueryRef": "Valid Salaries AI",
+              "displayName": "Valid salaries AI"
             },
             {
               "field": {
@@ -56,11 +57,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Traditional Job Postings"
+                  "Property": "Valid Salaries Traditional"
                 }
               },
-              "queryRef": "_Measures.Traditional Job Postings",
-              "nativeQueryRef": "Traditional Job Postings"
+              "queryRef": "_Measures.Valid Salaries Traditional",
+              "nativeQueryRef": "Valid Salaries Traditional",
+              "displayName": "Valid salaries Trad."
             },
             {
               "field": {
@@ -102,7 +104,8 @@
                 }
               },
               "queryRef": "_Measures.Raw AI Salary Premium %",
-              "nativeQueryRef": "Raw AI Salary Premium %"
+              "nativeQueryRef": "Raw AI Salary Premium %",
+              "displayName": "AI premium %"
             }
           ]
         }
@@ -285,7 +288,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Like-for-like check — Adzuna category (≥10 valid salaries)'"
+                  "Value": "'Like-for-like check — categories with ≥10 valid salaries on BOTH sides'"
                 }
               }
             }
@@ -298,7 +301,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "c620eccde1b5cc4500b8",
+        "name": "f_likeforlike_eligible",
         "field": {
           "Measure": {
             "Expression": {
@@ -306,7 +309,7 @@
                 "Entity": "_Measures"
               }
             },
-            "Property": "Postings with Valid Salary"
+            "Property": "Like-for-like Eligible"
           }
         },
         "type": "Advanced",
@@ -323,7 +326,7 @@
             {
               "Condition": {
                 "Comparison": {
-                  "ComparisonKind": 2,
+                  "ComparisonKind": 0,
                   "Left": {
                     "Measure": {
                       "Expression": {
@@ -331,12 +334,12 @@
                           "Source": "m"
                         }
                       },
-                      "Property": "Postings with Valid Salary"
+                      "Property": "Like-for-like Eligible"
                     }
                   },
                   "Right": {
                     "Literal": {
-                      "Value": "10L"
+                      "Value": "1L"
                     }
                   }
                 }

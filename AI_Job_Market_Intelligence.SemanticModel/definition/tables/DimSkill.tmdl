@@ -28,13 +28,19 @@ table DimSkill
 		lineageTag: afa96deb-a7af-4193-8984-280b2b7b2d5d
 		sourceColumn: regex_pattern
 
+	/// TRUE when the skill coincides with one of the 5 sampling keywords (penetration partly driven by sampling).
+	column is_search_keyword
+		dataType: boolean
+		lineageTag: 16f08ec0-9fee-455b-92d1-b65d777ba887
+		sourceColumn: is_search_keyword
+
 	partition DimSkill = m
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\progettobi\data\DimSkill.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Source = Csv.Document(File.Contents(DataFolder & "DimSkill.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
 				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-				    Typed = Table.TransformColumnTypes(Promoted, {{"skill_key", Int64.Type}, {"skill", type text}, {"skill_group", type text}, {"is_technical", type logical}, {"regex_pattern", type text}}, "en-US")
+				    Typed = Table.TransformColumnTypes(Promoted, {{"skill_key", Int64.Type}, {"skill", type text}, {"skill_group", type text}, {"is_technical", type logical}, {"regex_pattern", type text}, {"is_search_keyword", type logical}}, "en-US")
 				in
 				    Typed
 

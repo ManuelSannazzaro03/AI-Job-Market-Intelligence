@@ -226,7 +226,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Salary Index by country — AI vs Traditional'"
+                  "Value": "'Salary Index by country — AI vs Traditional (India: no traditional salaries in sample)'"
                 }
               }
             }

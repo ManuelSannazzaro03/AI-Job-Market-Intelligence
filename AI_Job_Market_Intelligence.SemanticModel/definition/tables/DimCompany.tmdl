@@ -22,7 +22,7 @@ table DimCompany
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\progettobi\data\DimCompany.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Source = Csv.Document(File.Contents(DataFolder & "DimCompany.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
 				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
 				    Typed = Table.TransformColumnTypes(Promoted, {{"company_key", Int64.Type}, {"company", type text}, {"company_clean", type text}}, "en-US")
 				in

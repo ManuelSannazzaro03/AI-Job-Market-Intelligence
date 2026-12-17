@@ -175,6 +175,7 @@ table FactJobPosting
 		dataType: string
 		lineageTag: c7d5217c-693c-42ff-9d97-89424687d0bf
 		sourceColumn: salary_band_country
+		sortByColumn: salary_band_order
 
 	column skill_count
 		dataType: int64
@@ -197,13 +198,44 @@ table FactJobPosting
 		lineageTag: bcfa4b64-a758-4d34-9214-cb2f1ff6a792
 		sourceColumn: description_snippet
 
+	/// Number of distinct cities in which this vacancy was advertised (multi-location copies collapsed in ETL step T04b).
+	column n_locations
+		dataType: int64
+		formatString: 0
+		lineageTag: f383af69-7ee7-4610-91e0-8ef1561911df
+		summarizeBy: none
+		sourceColumn: n_locations
+
+	/// Raw Adzuna ads collapsed into this vacancy (T04b).
+	column n_ads_grouped
+		dataType: int64
+		formatString: 0
+		lineageTag: 08910d10-ef53-4fd5-add2-224eb6c66070
+		summarizeBy: none
+		sourceColumn: n_ads_grouped
+
+	/// Sort order for salary_band_country (Bottom 25% -> Top 10%), added in Power Query.
+	column salary_band_order
+		dataType: int64
+		isHidden
+		lineageTag: b8a47bae-40f1-4cb7-a5f8-56654d324518
+		summarizeBy: none
+		sourceColumn: salary_band_order
+
 	partition FactJobPosting = m
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\progettobi\data\FactJobPosting.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Source = Csv.Document(File.Contents(DataFolder & "FactJobPosting.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
 				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
-				    Typed = Table.TransformColumnTypes(Promoted, {{"job_id", Int64.Type}, {"country_key", Int64.Type}, {"company_key", Int64.Type}, {"category_key", Int64.Type}, {"job_family_key", Int64.Type}, {"search_keyword_key", Int64.Type}, {"created_date", type date}, {"job_title", type text}, {"seniority", type text}, {"contract_type", type text}, {"contract_time", type text}, {"location", type text}, {"location_city", type text}, {"map_location", type text}, {"is_ai_related", type logical}, {"ai_group", type text}, {"ai_label_source", type text}, {"ai_label_confidence", type text}, {"salary_min", type number}, {"salary_max", type number}, {"salary_avg", type number}, {"salary_source", type text}, {"salary_is_range", type logical}, {"has_salary", type logical}, {"salary_valid", type logical}, {"salary_outlier_flag", type logical}, {"salary_implausible_flag", type logical}, {"salary_index", type number}, {"salary_usd_ref", type number}, {"salary_band_country", type text}, {"skill_count", Int64.Type}, {"description_truncated", type logical}, {"posting_recency", type text}, {"description_snippet", type text}}, "en-US")
+				    Typed = Table.TransformColumnTypes(Promoted, {{"job_id", Int64.Type}, {"country_key", Int64.Type}, {"company_key", Int64.Type}, {"category_key", Int64.Type}, {"job_family_key", Int64.Type}, {"search_keyword_key", Int64.Type}, {"created_date", type date}, {"job_title", type text}, {"seniority", type text}, {"contract_type", type text}, {"contract_time", type text}, {"location", type text}, {"location_city", type text}, {"map_location", type text}, {"is_ai_related", type logical}, {"ai_group", type text}, {"ai_label_source", type text}, {"ai_label_confidence", type text}, {"salary_min", type number}, {"salary_max", type number}, {"salary_avg", type number}, {"salary_source", type text}, {"salary_is_range", type logical}, {"has_salary", type logical}, {"salary_valid", type logical}, {"salary_outlier_flag", type logical}, {"salary_implausible_flag", type logical}, {"salary_index", type number}, {"salary_usd_ref", type number}, {"salary_band_country", type text}, {"skill_count", Int64.Type}, {"description_truncated", type logical}, {"posting_recency", type text}, {"n_locations", Int64.Type}, {"n_ads_grouped", Int64.Type}, {"description_snippet", type text}}, "en-US"),
+				    BandOrder = Table.AddColumn(Typed, "salary_band_order", each
+				        if [salary_band_country] = "Bottom 25%" then 1
+				        else if [salary_band_country] = "25-50%" then 2
+				        else if [salary_band_country] = "50-75%" then 3
+				        else if [salary_band_country] = "75-90%" then 4
+				        else if [salary_band_country] = "Top 10%" then 5
+				        else 9, Int64.Type)
 				in
-				    Typed
+				    BandOrder
 

@@ -61,7 +61,7 @@ table SkillCooccurrence
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\progettobi\data\SkillCooccurrence.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Source = Csv.Document(File.Contents(DataFolder & "SkillCooccurrence.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
 				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
 				    Typed = Table.TransformColumnTypes(Promoted, {{"skill_key_a", Int64.Type}, {"skill_key_b", Int64.Type}, {"co_occurrence", Int64.Type}, {"skill_a", type text}, {"skill_b", type text}, {"support_a", Int64.Type}, {"support_b", Int64.Type}, {"jaccard", type number}, {"lift", type number}}, "en-US")
 				in

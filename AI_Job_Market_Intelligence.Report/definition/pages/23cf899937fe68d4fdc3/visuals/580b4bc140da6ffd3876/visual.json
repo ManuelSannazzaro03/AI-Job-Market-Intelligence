@@ -226,7 +226,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Most active hiring companies'"
+                  "Value": "'Most active hiring companies (≥5 unique vacancies)'"
                 }
               }
             }
@@ -277,7 +277,7 @@
                   },
                   "Right": {
                     "Literal": {
-                      "Value": "20L"
+                      "Value": "5L"
                     }
                   }
                 }

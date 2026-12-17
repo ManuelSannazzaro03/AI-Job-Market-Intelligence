@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "_Measures.AI Job Postings",
-              "nativeQueryRef": "AI Job Postings"
+              "nativeQueryRef": "AI Job Postings",
+              "displayName": "AI vacancies"
             }
           ]
         },
@@ -46,7 +47,8 @@
               },
               "queryRef": "DimCountry.country_name",
               "nativeQueryRef": "country_name",
-              "active": true
+              "active": true,
+              "displayName": "Country"
             },
             {
               "field": {
@@ -61,7 +63,8 @@
               },
               "queryRef": "DimJobFamily.job_family",
               "nativeQueryRef": "job_family",
-              "active": false
+              "active": false,
+              "displayName": "Job family"
             },
             {
               "field": {
@@ -76,7 +79,8 @@
               },
               "queryRef": "FactJobPosting.seniority",
               "nativeQueryRef": "seniority",
-              "active": false
+              "active": false,
+              "displayName": "Seniority"
             }
           ]
         }

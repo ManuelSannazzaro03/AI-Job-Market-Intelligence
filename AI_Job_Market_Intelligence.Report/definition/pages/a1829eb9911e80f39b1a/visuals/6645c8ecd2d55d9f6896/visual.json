@@ -46,7 +46,8 @@
                 }
               },
               "queryRef": "_Measures.Skill Postings",
-              "nativeQueryRef": "Skill Postings"
+              "nativeQueryRef": "Skill Postings",
+              "displayName": "Postings"
             },
             {
               "field": {
@@ -60,7 +61,8 @@
                 }
               },
               "queryRef": "_Measures.Skill AI Affinity (pp)",
-              "nativeQueryRef": "Skill AI Affinity (pp)"
+              "nativeQueryRef": "Skill AI Affinity (pp)",
+              "displayName": "AI affinity (pp)"
             },
             {
               "field": {
@@ -74,10 +76,43 @@
                 }
               },
               "queryRef": "_Measures.Skill Salary Differential %",
-              "nativeQueryRef": "Skill Salary Differential %"
+              "nativeQueryRef": "Skill Salary Differential %",
+              "displayName": "Salary diff. %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Skill Opportunity Index"
+                }
+              },
+              "queryRef": "_Measures.Skill Opportunity Index",
+              "nativeQueryRef": "Skill Opportunity Index",
+              "displayName": "Opportunity (0-100)"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Skill Opportunity Index"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
     },
     "objects": {
@@ -257,7 +292,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Skill scorecard (≥5 postings)'"
+                  "Value": "'Skill scorecard (≥5 postings · salary differential shown with ≥10 valid salaries)'"
                 }
               }
             }

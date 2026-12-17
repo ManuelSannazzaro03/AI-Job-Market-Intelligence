@@ -6,7 +6,7 @@ Output: star-schema CSV tables ready for Power BI import (folder ./data)
 
 Run:  python etl_ai_job_market.py --input ai_job_market_dataset.csv --out data
 
-Every transformation is numbered (T01..T22) and logged in data/etl_log.txt so that the
+Every transformation is numbered (T01..T21, incl. T04b and T13a) and logged in data/etl_log.txt so that the
 Power BI documentation can reference it.
 """
 import argparse, json, re, itertools
@@ -125,9 +125,20 @@ def main(inp, out):
     df["title_clean"] = (df["title"].str.replace(r"\s+", " ", regex=True)
                                     .str.replace(r"\s*[-–|/]\s*$", "", regex=True))
     df["company"] = df["company"].fillna("Unknown company")
+    def nice_case(name):
+        # Keep the employer's own casing (EE, HSBC, BNY Mellon, techUK...). Only fix names written
+        # entirely in lower case, and long ALL-CAPS words (VANRATH -> Vanrath; acronyms <=4 letters stay).
+        if not isinstance(name, str) or not name:
+            return name
+        if name == name.lower():
+            return name.title()
+        if name == name.upper():
+            return " ".join(w.capitalize() if len(w) > 4 and w.isalpha() else w for w in name.split(" "))
+        return name
     df["company_clean"] = (df["company"].str.replace(r"\b(ltd|limited|llc|inc\.?|plc|corp\.?|co\.)\b\.?", "", regex=True, flags=re.I)
-                                        .str.replace(r"\s+", " ", regex=True).str.strip().str.title())
-    log("T03", "Trimmed text columns; title_clean & company_clean standardised (legal suffixes removed, 1 null company -> 'Unknown company')")
+                                        .str.replace(r"\s+", " ", regex=True).str.strip().str.strip(",").str.strip()
+                                        .map(nice_case))
+    log("T03", "Trimmed text columns; title_clean & company_clean standardised (legal suffixes removed, original casing kept - acronyms like EE/HSBC preserved; 1 null company -> 'Unknown company')")
 
     # ---- T04 duplicate rule ------------------------------------------------
     key = ["title","company","location","description"]
@@ -138,6 +149,31 @@ def main(inp, out):
     removed = df[dup_mask][["id","title","company","location"]]
     df = df[~dup_mask].copy()
     log("T04", f"Duplicates removed: {before-len(df)} (rule: same title+company+location+description, keep most recent 'created'). Adzuna ids were all unique; these are re-posts.")
+    removed["reason"] = "Re-post (same title, company, location, description)"
+
+    # ---- T04b multi-location postings --------------------------------------
+    # The same vacancy is often advertised once per city (e.g. one 'Machine Learning Engineer' ad
+    # published in 112 US cities). Counting each city as a separate posting inflates skills, company
+    # concentration and salaries of a few employers. Rule: one row per title + company + country;
+    # the kept row is the one whose salary is closest to the group median (most recent if no salary);
+    # the number of cities is preserved in n_locations so total advertised volume is not lost.
+    before_ml = len(df)
+    df["_tkey"] = df["title_clean"].str.lower().str.strip()
+    grp = df.groupby(["_tkey", "company", "search_country"], sort=False)
+    df["n_locations"] = grp["location"].transform("nunique").astype(int)
+    df["n_ads_grouped"] = grp["id"].transform("count").astype(int)
+    gmed = grp["salary_avg"].transform("median")
+    df["_dist"] = (df["salary_avg"] - gmed).abs().fillna(np.inf)
+    df = df.sort_values(["_dist", "created_ts", "id"], ascending=[True, False, False])
+    keep_mask = ~df.duplicated(subset=["_tkey", "company", "search_country"], keep="first")
+    rem2 = df[~keep_mask][["id","title","company","location"]].copy()
+    rem2["reason"] = "Multi-location copy (same title, company, country)"
+    removed = pd.concat([removed, rem2], ignore_index=True)
+    df = df[keep_mask].drop(columns=["_tkey","_dist"]).copy()
+    big = df.sort_values("n_ads_grouped", ascending=False).head(3)
+    log("T04b", f"Multi-location copies collapsed: {before_ml-len(df)} rows removed ({len(df)} unique vacancies). "
+                f"Largest groups: " + "; ".join(f"{r.company} '{r.title_clean}' x{r.n_ads_grouped}" for r in big.itertuples()) +
+                ". n_locations / n_ads_grouped kept on the fact table.")
 
     # ---- T05 country dimension join ---------------------------------------
     df = df.merge(COUNTRY[["country_code","currency"]].rename(columns={"currency":"currency_ref"}),
@@ -206,10 +242,19 @@ def main(inp, out):
     # ---- T12 dates ---------------------------------------------------------
     df["created_date"] = pd.to_datetime(df["created_date"]).dt.date
     df["posting_recency"] = np.where(pd.to_datetime(df["created_date"]) >= pd.Timestamp("2026-06-01"), "Jun-Aug 2026 (core snapshot)", "Older / re-indexed postings")
-    log("T12", "created_date typed; posting_recency flag (92% of postings are Jun-Aug 2026; older dates are stale re-indexed ads, NOT a time series)")
+    core_share = (df["posting_recency"] == "Jun-Aug 2026 (core snapshot)").mean()
+    log("T12", f"created_date typed; posting_recency flag ({core_share:.0%} of postings are Jun-Aug 2026; older dates are stale re-indexed ads, NOT a time series)")
 
     # ---- T13 skill extraction ---------------------------------------------
     text = (df["title_clean"].fillna("") + " . " + df["description"].fillna("")).str.lower()
+    # Employee-benefit phrases ("private medical", "health insurance", "life cover") are not job content:
+    # strip them so that Healthcare / Finance domain skills are not triggered by the perks section.
+    BENEFITS_RX = (r"(?:private|free|subsidi[sz]ed|company)\s+(?:medical|health(?:care)?)(?:\s+(?:insurance|cover|plan))?"
+                   r"|(?:medical|health(?:care)?|dental|vision|life|disability)(?:\s*(?:,|/|&|and)\s*(?:medical|dental|vision|life))*"
+                   r"\s+(?:insurance|benefits?|cover(?:age)?|plans?|cash plan)")
+    n_benefit = int(text.str.contains(BENEFITS_RX, regex=True).sum())
+    text = text.str.replace(BENEFITS_RX, " ", regex=True)
+    log("T13a", f"Benefit phrases removed before skill matching in {n_benefit} postings (e.g. 'private medical', 'health insurance')")
     hits = {}
     for skill, group, rx in SKILLS:
         hits[skill] = text.str.contains(rx, regex=True)
@@ -244,6 +289,8 @@ def main(inp, out):
     sk_meta.insert(0, "skill_key", range(1, len(sk_meta)+1))
     sk_meta["is_technical"] = ~sk_meta.skill_group.isin(["Soft Skills","Domain","Operational","Business Tools"])
     sk_meta["regex_pattern"] = [dict((s,rx) for s,_,rx in SKILLS)[s] for s in sk_meta.skill]
+    # Skills that coincide with a search keyword are partly tautological (their penetration is driven by sampling)
+    sk_meta["is_search_keyword"] = sk_meta.skill.isin(["Machine Learning", "Customer Service", "Data Entry / Typing"])
     log("T14", f"Dimensions built: country {len(dim_country)}, company {len(dim_company)}, category {len(dim_category)}, job_family {len(dim_family)}, keyword {len(dim_keyword)}, date {len(dim_date)}, skill {len(sk_meta)}")
 
     # ---- T15 fact table ---------------------------------------------------
@@ -259,7 +306,7 @@ def main(inp, out):
                  "is_ai_related","ai_group","ai_label_source","ai_label_confidence",
                  "salary_min","salary_max","salary_avg","salary_source","salary_is_range","has_salary","salary_valid",
                  "salary_outlier_flag","salary_implausible_flag","salary_index","salary_usd_ref","salary_band_country",
-                 "skill_count","description_truncated","posting_recency","description"]
+                 "skill_count","description_truncated","posting_recency","n_locations","n_ads_grouped","description"]
     fact = f[fact_cols].rename(columns={"id":"job_id","title_clean":"job_title"}).sort_values("job_id").reset_index(drop=True)
     fact["description_snippet"] = fact["description"].str.slice(0, 180) + "…"
     fact = fact.drop(columns=["description"])
@@ -298,7 +345,8 @@ def main(inp, out):
     # ---- T19 comparable-group check for AI premium -------------------------
     comp = fact[fact.salary_valid].groupby(["country_key","category_key","ai_group"]).job_id.count().unstack(fill_value=0)
     comp_ok = comp[(comp.get("AI-related",0) >= 10) & (comp.get("Traditional",0) >= 10)]
-    log("T19", f"Comparable groups (country x category with >=10 valid salaries in BOTH AI and Traditional): {len(comp_ok)} groups -> {comp_ok.reset_index()[['country_key','category_key']].values.tolist()}")
+    comp_5 = comp[(comp.get("AI-related",0) >= 5) & (comp.get("Traditional",0) >= 5)]
+    log("T19", f"Comparable groups (country x category with >=10 valid salaries in BOTH AI and Traditional): {len(comp_ok)} groups -> {comp_ok.reset_index()[['country_key','category_key']].values.tolist()}; with >=5: {len(comp_5)} groups -> {comp_5.reset_index()[['country_key','category_key']].values.tolist()}")
 
     # ---- T20 write ---------------------------------------------------------
     files = {

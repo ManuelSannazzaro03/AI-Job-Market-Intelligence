@@ -1,0 +1,4 @@
+/// Folder containing the ETL output CSVs. Change this single value to move the project to another PC.
+expression DataFolder = "C:\progettobi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: da1690d7-5ff0-494e-9c3b-bcf7a1d8c94e
+

@@ -6,9 +6,7 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation __PBI_TimeIntelligenceEnabled = 1
-
-annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+annotation __PBI_TimeIntelligenceEnabled = 0
 
 ref table DimCountry
 ref table FactJobPosting

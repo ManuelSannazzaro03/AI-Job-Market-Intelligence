@@ -22,7 +22,7 @@ table DimSearchKeyword
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\progettobi\data\DimSearchKeyword.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Source = Csv.Document(File.Contents(DataFolder & "DimSearchKeyword.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
 				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
 				    Typed = Table.TransformColumnTypes(Promoted, {{"search_keyword_key", Int64.Type}, {"search_keyword", type text}, {"keyword_intent", type text}}, "en-US")
 				in

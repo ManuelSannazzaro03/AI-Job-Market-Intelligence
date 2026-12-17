@@ -186,7 +186,7 @@
             "position": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top'"
+                  "Value": "'Right'"
                 }
               }
             },
@@ -205,6 +205,13 @@
                       "Value": "'#CBD5E1'"
                     }
                   }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8L"
                 }
               }
             }

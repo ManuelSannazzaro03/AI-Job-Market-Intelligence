@@ -30,7 +30,7 @@ table SkillFamilyOverlap
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\progettobi\data\SkillFamilyOverlap.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Source = Csv.Document(File.Contents(DataFolder & "SkillFamilyOverlap.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
 				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
 				    Typed = Table.TransformColumnTypes(Promoted, {{"skill_key", Int64.Type}, {"job_family_key", Int64.Type}, {"ai_group", type text}, {"postings", Int64.Type}}, "en-US")
 				in

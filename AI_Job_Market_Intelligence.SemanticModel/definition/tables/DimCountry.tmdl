@@ -3,7 +3,9 @@ table DimCountry
 
 	column country_key
 		dataType: int64
+		isHidden
 		lineageTag: f23c0ad5-0e88-4fe9-a449-9bb50f5317ef
+		summarizeBy: none
 		sourceColumn: country_key
 
 	column country_code
@@ -31,24 +33,27 @@ table DimCountry
 		dataType: double
 		lineageTag: 42729c30-7084-4419-83a4-cce34158a8a4
 		dataCategory: Latitude
+		summarizeBy: none
 		sourceColumn: latitude
 
 	column longitude
 		dataType: double
 		lineageTag: fd369dab-da91-4f87-82af-806802f6579f
 		dataCategory: Longitude
+		summarizeBy: none
 		sourceColumn: longitude
 
 	column fx_to_usd_assumption
 		dataType: double
 		lineageTag: 2dc09ff4-0569-4730-8727-e1683eb2c3ea
+		summarizeBy: none
 		sourceColumn: fx_to_usd_assumption
 
 	partition DimCountry = m
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("C:\progettobi\data\DimCountry.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Source = Csv.Document(File.Contents(DataFolder & "DimCountry.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
 				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
 				    Typed = Table.TransformColumnTypes(Promoted, {{"country_key", Int64.Type}, {"country_code", type text}, {"country_name", type text}, {"currency", type text}, {"currency_symbol", type text}, {"latitude", type number}, {"longitude", type number}, {"fx_to_usd_assumption", type number}}, "en-US")
 				in

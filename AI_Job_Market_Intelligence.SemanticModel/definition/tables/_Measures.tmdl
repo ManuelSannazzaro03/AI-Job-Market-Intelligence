@@ -1,7 +1,7 @@
 table _Measures
 	lineageTag: 55ed57fc-6bf4-45d5-bd85-07fbdec6f152
 
-	/// Number of job postings in the current filter context (after dedup).
+	/// Number of unique vacancies in the current filter context (re-posts and multi-city copies collapsed in ETL T04/T04b).
 	measure 'Total Job Postings' = COUNTROWS ( FactJobPosting )
 		formatString: #,0
 		displayFolder: 01 Core
@@ -203,11 +203,14 @@ table _Measures
 		displayFolder: 04 Salary Index
 		lineageTag: 3b11d5c9-b111-41ac-a2d6-eb9009264fcb
 
-	/// Median salary of AI postings vs Traditional postings, same filter context, currency-free. Includes composition effects (job mix).
+	/// Median salary index of AI postings vs Traditional postings in the same filter context, currency-free. Includes composition effects (job mix). Blank when either side has fewer valid salaries than the Min Group Size.
 	measure 'Raw AI Salary Premium %' =
+			VAR MinN = [Min Group Size Value]
+			VAR nA = CALCULATE ( [Postings with Valid Salary], FactJobPosting[ai_group] = "AI-related" )
+			VAR nT = CALCULATE ( [Postings with Valid Salary], FactJobPosting[ai_group] = "Traditional" )
 			VAR a = [Salary Index AI]
 			VAR t = [Salary Index Traditional]
-			RETURN IF ( NOT ISBLANK ( a ) && NOT ISBLANK ( t ), DIVIDE ( a, t ) - 1 )
+			RETURN IF ( nA >= MinN && nT >= MinN, DIVIDE ( a, t ) - 1 )
 		formatString: +0.0%;-0.0%
 		displayFolder: 05 AI Premium
 		lineageTag: 6a8c889a-743b-45e4-a268-5480c3743d9a
@@ -274,12 +277,14 @@ table _Measures
 	measure 'AI Premium Verdict' =
 			VAR raw = [Raw AI Salary Premium %]
 			VAR cmp = [Comparable-Role AI Salary Premium %]
+			VAR g = COALESCE ( [Comparable Groups Count], 0 )
+			VAR basis = IF ( g = 1, " — based on a single country × category group", " — based on " & g & " country × category groups" )
 			RETURN
 			    SWITCH ( TRUE (),
 			        ISBLANK ( cmp ), "Raw premium " & FORMAT ( raw, "+0%;-0%" ) & " — no comparable group at current Min Group Size",
-			        cmp > 0.10, "AI expertise shows a sizeable like-for-like premium (" & FORMAT ( cmp, "+0.0%" ) & ")",
-			        cmp > 0.0, "Positive but modest like-for-like premium (" & FORMAT ( cmp, "+0.0%" ) & ") — most of the raw gap (" & FORMAT ( raw, "+0%" ) & ") is job mix",
-			        "No like-for-like premium (" & FORMAT ( cmp, "+0.0%;-0.0%" ) & ") — the raw gap is composition"
+			        cmp > 0.10, "Sizeable like-for-like premium (" & FORMAT ( cmp, "+0.0%" ) & ")" & basis,
+			        cmp > 0.0, "Modest like-for-like premium (" & FORMAT ( cmp, "+0.0%" ) & "): most of the raw gap (" & FORMAT ( raw, "+0%" ) & ") is job mix" & basis,
+			        "No like-for-like premium (" & FORMAT ( cmp, "+0.0%;-0.0%" ) & "): the raw gap is composition" & basis
 			    )
 		displayFolder: 05 AI Premium
 		lineageTag: 14522a5b-dc9b-452a-9a76-be5a3aa58bd1
@@ -324,8 +329,10 @@ table _Measures
 		displayFolder: 06 Skills
 		lineageTag: 204c6071-13a0-4925-88d2-89b00b2086cc
 
-	/// Median salary index of postings mentioning the skill vs those not mentioning it (same selection). Association, not causation.
-	measure 'Skill Salary Differential %' = DIVIDE ( [Skill Salary Index (with skill)], [Skill Salary Index (without skill)] ) - 1
+	/// Median salary index of postings mentioning the skill vs those not mentioning it (same selection). Shown only with >= 10 valid salaries for the skill. Association, not causation.
+	measure 'Skill Salary Differential %' =
+			VAR n = [Skill Valid Salary Postings]
+			RETURN IF ( n >= 10, DIVIDE ( [Skill Salary Index (with skill)], [Skill Salary Index (without skill)] ) - 1 )
 		formatString: +0.0%;-0.0%
 		displayFolder: 06 Skills
 		lineageTag: 766b5c3f-b091-4280-a775-dbbc449ca440
@@ -353,7 +360,8 @@ table _Measures
 		displayFolder: 06 Skills
 		lineageTag: eef800fc-e4be-4418-8443-c49cdfe07aaa
 
-	measure 'Skill Rank by Penetration' = IF ( NOT ISBLANK ( [Skill Postings] ), RANKX ( ALLSELECTED ( DimSkill[skill] ), [Skill Postings], , DESC, DENSE ) )
+	/// Rank of the skill among all skills in the selection (ALLSELECTED on the whole DimSkill table, so it stays correct even if skill_group is on the visual).
+	measure 'Skill Rank by Penetration' = IF ( NOT ISBLANK ( [Skill Postings] ), RANKX ( ALLSELECTED ( DimSkill ), [Skill Postings], , DESC, DENSE ) )
 		formatString: 0
 		displayFolder: 06 Skills
 		lineageTag: d35f5191-83fd-44d0-93ef-e4c92164091d
@@ -447,7 +455,7 @@ table _Measures
 
 	/// Skill postings / max across selected skills (0-1).
 	measure 'SOI Frequency Score' =
-			VAR mx = MAXX ( ALLSELECTED ( DimSkill[skill] ), [Skill Postings] )
+			VAR mx = MAXX ( ALLSELECTED ( DimSkill ), [Skill Postings] )
 			RETURN DIVIDE ( [Skill Postings], mx )
 		formatString: 0.00
 		displayFolder: 08 Opportunity Index
@@ -456,8 +464,8 @@ table _Measures
 	/// Min-max normalised salary differential across selected skills (0-1).
 	measure 'SOI Salary Score' =
 			VAR d  = [Skill Salary Differential %]
-			VAR mn = MINX ( ALLSELECTED ( DimSkill[skill] ), [Skill Salary Differential %] )
-			VAR mx = MAXX ( ALLSELECTED ( DimSkill[skill] ), [Skill Salary Differential %] )
+			VAR mn = MINX ( ALLSELECTED ( DimSkill ), [Skill Salary Differential %] )
+			VAR mx = MAXX ( ALLSELECTED ( DimSkill ), [Skill Salary Differential %] )
 			RETURN IF ( NOT ISBLANK ( d ), DIVIDE ( d - mn, mx - mn ) )
 		formatString: 0.00
 		displayFolder: 08 Opportunity Index
@@ -465,7 +473,7 @@ table _Measures
 
 	/// Market reach / max (0-1).
 	measure 'SOI Diversification Score' =
-			VAR mx = MAXX ( ALLSELECTED ( DimSkill[skill] ), [Skill Market Reach] )
+			VAR mx = MAXX ( ALLSELECTED ( DimSkill ), [Skill Market Reach] )
 			RETURN DIVIDE ( [Skill Market Reach], mx )
 		formatString: 0.00
 		displayFolder: 08 Opportunity Index
@@ -490,13 +498,14 @@ table _Measures
 		displayFolder: 08 Opportunity Index
 		lineageTag: e3b0d3e1-5456-492d-9f9c-5408a2c3f9b0
 
-	measure 'Skill Opportunity Rank' = IF ( NOT ISBLANK ( [Skill Opportunity Index] ), RANKX ( ALLSELECTED ( DimSkill[skill] ), [Skill Opportunity Index], , DESC, DENSE ) )
+	measure 'Skill Opportunity Rank' = IF ( NOT ISBLANK ( [Skill Opportunity Index] ), RANKX ( ALLSELECTED ( DimSkill ), [Skill Opportunity Index], , DESC, DENSE ) )
 		formatString: 0
 		displayFolder: 08 Opportunity Index
 		lineageTag: a1529321-df47-4b4e-a88b-30e4dd26ccc9
 
+	/// Skill with the highest Opportunity Index among skills with at least 5 postings (ties broken alphabetically).
 	measure 'Top Opportunity Skill' =
-			VAR t = TOPN ( 1, ALLSELECTED ( DimSkill[skill] ), [Skill Opportunity Index], DESC )
+			VAR t = TOPN ( 1, FILTER ( ALLSELECTED ( DimSkill ), [Skill Postings] >= 5 ), [Skill Opportunity Index], DESC, DimSkill[skill], ASC )
 			RETURN MAXX ( t, DimSkill[skill] )
 		displayFolder: 08 Opportunity Index
 		lineageTag: 6a39cb61-e6a1-4415-adee-666bb2f939a5
@@ -543,11 +552,16 @@ table _Measures
 		displayFolder: 09 Dynamic Text
 		lineageTag: 17789872-46b9-4420-a0ad-56c86ba97387
 
-	measure 'KPI Desc Coverage' = FORMAT ( [Employer-Stated Salary %], "0%" ) & " employer-stated · " & FORMAT ( 1 - [Employer-Stated Salary %], "0%" ) & " Adzuna-predicted"
+	measure 'KPI Desc Coverage' =
+			VAR e = [Employer-Stated Salary %]
+			RETURN IF ( ISBLANK ( e ), "No salary data in this selection", FORMAT ( e, "0%" ) & " employer-stated · " & FORMAT ( 1 - e, "0%" ) & " Adzuna-predicted" )
 		displayFolder: 09 Dynamic Text
 		lineageTag: a4b15184-02dc-426b-be48-e169a3f66232
 
-	measure 'KPI Desc Premium' = "Raw " & FORMAT ( [Raw AI Salary Premium %], "+0%;-0%" ) & " vs like-for-like " & FORMAT ( [Comparable-Role AI Salary Premium %], "+0.0%;-0.0%" ) & " (" & [Comparable Groups Count] & " comparable groups)"
+	measure 'KPI Desc Premium' =
+			VAR g = [Comparable Groups Count]
+			VAR gtxt = IF ( g = 1, "1 comparable group", FORMAT ( COALESCE ( g, 0 ), "0" ) & " comparable groups" )
+			RETURN "Raw " & FORMAT ( [Raw AI Salary Premium %], "+0%;-0%" ) & " vs like-for-like " & IF ( ISBLANK ( [Comparable-Role AI Salary Premium %] ), "n/a", FORMAT ( [Comparable-Role AI Salary Premium %], "+0.0%;-0.0%" ) ) & " (" & gtxt & ")"
 		displayFolder: 09 Dynamic Text
 		lineageTag: 57f848c9-c1ef-4dd4-8c76-1417217ca71f
 
@@ -555,11 +569,62 @@ table _Measures
 		displayFolder: 09 Dynamic Text
 		lineageTag: be158314-3d55-4548-865e-72c7b0f886f6
 
-	measure 'Data Caveat Text' = "Sample: Adzuna API snapshot (Aug 2026), " & FORMAT ( [Total Job Postings], "#,0" ) & " postings after de-duplication, selected via 5 search keywords. Skills = keyword matching on 500-char descriptions (lower bound). Not representative of the whole labour market."
+	measure 'Data Caveat Text' = "Sample: Adzuna API snapshot (Jun–Aug 2026), " & FORMAT ( [Total Job Postings], "#,0" ) & " unique vacancies (" & FORMAT ( [Advertised Ads], "#,0" ) & " ads before collapsing re-posts and multi-city copies), selected via 5 search keywords. Skills = keyword matching on 500-char descriptions (lower bound). Not representative of the whole labour market."
 		displayFolder: 09 Dynamic Text
 		lineageTag: ffa8f665-41d4-4e0c-928a-109e6b0fb8e3
 
+	/// Raw Adzuna ads behind the unique vacancies in context (counts every city of a multi-location ad). Use for advertised volume, not for shares.
+	measure 'Advertised Ads' = SUM ( FactJobPosting[n_ads_grouped] )
+		formatString: #,0
+		displayFolder: 01 Core
+		lineageTag: 3e27ec5d-6aad-4f6d-a262-df5d20ee4e86
+
+	measure 'Valid Salaries AI' = CALCULATE ( [Postings with Valid Salary], FactJobPosting[ai_group] = "AI-related" )
+		formatString: #,0
+		displayFolder: 05 AI Premium
+		lineageTag: 079ac56f-28c5-4d5b-963a-e83cc6207421
+
+	measure 'Valid Salaries Traditional' = CALCULATE ( [Postings with Valid Salary], FactJobPosting[ai_group] = "Traditional" )
+		formatString: #,0
+		displayFolder: 05 AI Premium
+		lineageTag: 686472b2-7a78-4486-b0f1-f30cffb19883
+
+	/// 1 when the current row has at least Min Group Size valid salaries on BOTH the AI and the Traditional side. Use as visual filter (=1).
+	measure 'Like-for-like Eligible' =
+			VAR MinN = [Min Group Size Value]
+			RETURN IF ( [Valid Salaries AI] >= MinN && [Valid Salaries Traditional] >= MinN, 1, 0 )
+		formatString: 0
+		displayFolder: 05 AI Premium
+		lineageTag: faf5ffb6-d6a4-4405-a008-c4983812cad6
+
+	/// KPI text: like-for-like premium together with the number of comparable country × category groups it rests on.
+	measure 'Comparable Premium KPI' =
+			VAR cmp = [Comparable-Role AI Salary Premium %]
+			VAR g = COALESCE ( [Comparable Groups Count], 0 )
+			RETURN IF ( ISBLANK ( cmp ), "n/a · 0 groups", FORMAT ( cmp, "+0.0%;-0.0%" ) & " · " & g & IF ( g = 1, " group", " groups" ) )
+		displayFolder: 05 AI Premium
+		lineageTag: 366d15b9-c913-4d1f-8be4-580c9e4f83cd
+
+	measure 'Comparable Groups Label' =
+			VAR MinN = [Min Group Size Value]
+			VAR Groups =
+			    FILTER (
+			        ADDCOLUMNS (
+			            SUMMARIZE ( FactJobPosting, DimCountry[country_name], DimCategory[category_short] ),
+			            "@nAI", [Valid Salaries AI], "@nTR", [Valid Salaries Traditional]
+			        ),
+			        [@nAI] >= MinN && [@nTR] >= MinN
+			    )
+			RETURN IF ( COUNTROWS ( Groups ) = 0, "No comparable group", "Comparable groups: " & CONCATENATEX ( Groups, [country_name] & " · " & [category_short], ", " ) )
+		displayFolder: 05 AI Premium
+		lineageTag: 8c669167-3a42-4b4d-9f09-76b1d57d4c6a
+
+	measure 'Salary Index Country Note' = "Salary Index by country — AI vs Traditional (1.00 = country median; India has no traditional salaries in the sample)"
+		displayFolder: 09 Dynamic Text
+		lineageTag: b242a2ca-cc62-4c3d-9eaa-cea267056eb1
+
 	column placeholder
+		isHidden
 		lineageTag: 768d003f-4cf9-47da-bc4b-1d3b89e2f3fa
 		isNameInferred
 		sourceColumn: [placeholder]
