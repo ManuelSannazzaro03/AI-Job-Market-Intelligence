@@ -8,6 +8,8 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
+annotation PBI_ProTooling = ["DevMode"]
+
 ref table DimCountry
 ref table FactJobPosting
 ref table DimCompany

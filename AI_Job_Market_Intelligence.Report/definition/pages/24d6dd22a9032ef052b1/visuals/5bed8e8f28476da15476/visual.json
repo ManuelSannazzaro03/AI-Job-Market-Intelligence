@@ -100,6 +100,50 @@
                     }
                   }
                 ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": ""
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "WHY THERE IS NO DATE SLIDER",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "10pt",
+                      "color": "#22d3ee",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The dataset is a single snapshot, not a time series: 89% of vacancies were posted between June and August 2026, and the older dates (back to 2019) belong to re-indexed ads. A date slider would suggest trends the data cannot show, and narrow date ranges leave too few postings for reliable salary figures (the premium measures need at least 10 valid salaries per side).",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#e2e8f0"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The 'Posting period' selector is used instead: it keeps only the core Jun–Aug 2026 snapshot or includes the older re-indexed ads (default: all postings).",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "9pt",
+                      "color": "#e2e8f0"
+                    }
+                  }
+                ]
               }
             ]
           }

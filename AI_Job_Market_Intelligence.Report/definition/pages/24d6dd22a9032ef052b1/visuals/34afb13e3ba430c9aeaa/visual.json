@@ -21,10 +21,10 @@
                   {
                     "value": "DATA",
                     "textStyle": {
+                      "fontWeight": "bold",
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",
-                      "color": "#22d3ee",
-                      "fontWeight": "bold"
+                      "color": "#22d3ee"
                     }
                   }
                 ]
@@ -63,117 +63,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "ETL",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
-                      "color": "#22d3ee",
-                      "fontWeight": "bold"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "Python script scripts/etl_ai_job_market.py (steps T01–T21, incl. T04b multi-city collapse and T13a benefit-phrase removal): cleaning, duplicate rules, salary quality flags (missing, Adzuna-predicted, 3×IQR outliers, implausible values), job family & seniority from titles, skill extraction by keyword on title + description, star schema with Job–Skill bridge. Every step is logged in data/etl_log.txt.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "9pt",
-                      "color": "#e2e8f0"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
                     "value": ""
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "LIMITS",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
-                      "color": "#22d3ee",
-                      "fontWeight": "bold"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "• Snapshot, not a time series; 11% of vacancies carry older (re-indexed) dates.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "9pt",
-                      "color": "#e2e8f0"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "• Most salaries are Adzuna estimates (about 2 in 3 overall), not employer-stated.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "9pt",
-                      "color": "#e2e8f0"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "• India: 16 valid salaries, all for AI roles — no AI vs Traditional salary comparison is possible.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "9pt",
-                      "color": "#e2e8f0"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "• The like-for-like premium rests on very few country × category groups (UK · IT at the default threshold of 10): treat it as indicative.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "9pt",
-                      "color": "#e2e8f0"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "• Descriptions are cut at 500 characters, so skill shares are lower bounds; Machine Learning, Customer Service and Data Entry coincide with search keywords, so their shares are partly driven by sampling.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "9pt",
-                      "color": "#e2e8f0"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "• All results are associations, not causal effects.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "9pt",
-                      "color": "#e2e8f0"
-                    }
                   }
                 ]
               }

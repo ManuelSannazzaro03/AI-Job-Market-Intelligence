@@ -40,7 +40,9 @@ DAX measures live in `_Measures`. What-if parameters (score weights, minimum gro
 - Like-for-like premium (same country × Adzuna category, ≥10 valid salaries on both sides): **+2.6%**, based on a single group (UK · IT), so it is indicative.
 - India has no traditional-role salaries in the sample, so no AI vs traditional salary comparison is possible there.
 
-Limits are documented on the *Methodology* page of the report.
+## Filters
+
+Every analysis page has a **Country** selector and a **Posting period** selector (synced across pages). The data is a single snapshot, not a time series (89% of vacancies were posted in Jun–Aug 2026), so there is no date slider: *Posting period* lets you keep only the core Jun–Aug 2026 snapshot or include older re-indexed ads. The *Methodology* page explains this and the data notes.
 
 ## How to open it
 
